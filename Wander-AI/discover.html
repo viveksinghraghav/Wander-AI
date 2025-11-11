@@ -1,0 +1,374 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>WanderAI | Discover</title>
+    <link
+      rel="stylesheet"
+      href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css"
+    />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;600;700&family=Playfair+Display:wght@600&display=swap"
+      rel="stylesheet"
+    />
+    <link href="https://unpkg.com/aos@2.3.1/dist/aos.css" rel="stylesheet" />
+
+    <style>
+      :root {
+        --primary: #0a192f;
+        --secondary: #64ffda;
+        --light: #e6f1ff;
+        --dark: #020c1b;
+      }
+      * {
+        box-sizing: border-box;
+        margin: 0;
+        padding: 0;
+        font-family: "Montserrat", sans-serif;
+      }
+      body {
+        background: linear-gradient(135deg, var(--dark), var(--primary));
+        color: var(--light);
+        overflow-x: hidden;
+      }
+      header {
+        position: fixed;
+        top: 0;
+        width: 100%;
+        background: rgba(10, 25, 47, 0.85);
+        border-bottom: 1px solid rgba(100, 255, 218, 0.08);
+        backdrop-filter: blur(10px);
+        z-index: 1000;
+        transition: background 0.3s ease;
+      }
+      header.scrolled {
+        background: rgba(10, 25, 47, 0.95);
+      }
+      .header-content {
+        max-width: 1300px;
+        margin: 0 auto;
+        padding: 14px 24px;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+      }
+      .logo {
+        color: var(--light);
+        font-family: "Playfair Display", serif;
+        font-size: 1.6rem;
+        text-decoration: none;
+        font-weight: 700;
+        display: flex;
+        align-items: center;
+        gap: 10px;
+      }
+      .logo i {
+        color: var(--secondary);
+      }
+      nav.nav-links {
+        display: flex;
+        gap: 24px;
+      }
+      nav.nav-links a {
+        color: #a8b2d1;
+        text-decoration: none;
+        position: relative;
+        transition: 0.3s;
+      }
+      nav.nav-links a:hover,
+      nav.nav-links a.active {
+        color: var(--secondary);
+      }
+      nav.nav-links a::after {
+        content: "";
+        position: absolute;
+        bottom: -6px;
+        left: 0;
+        width: 0;
+        height: 2px;
+        background: var(--secondary);
+        transition: width 0.3s ease;
+      }
+      nav.nav-links a:hover::after {
+        width: 100%;
+      }
+      .btn {
+        border: none;
+        padding: 10px 18px;
+        border-radius: 40px;
+        font-weight: 600;
+        cursor: pointer;
+        transition: all 0.3s ease;
+      }
+      .btn-primary {
+        background: linear-gradient(45deg, var(--secondary), #4fd3c4);
+        color: var(--primary);
+      }
+      .btn-primary:hover {
+        transform: translateY(-3px);
+      }
+      /* Hero */
+      .hero {
+        height: 90vh;
+        background: linear-gradient(
+            rgba(10, 25, 47, 0.7),
+            rgba(10, 25, 47, 0.9)
+          ),
+          url("https://source.unsplash.com/1600x900/?travel,world,explore");
+        background-size: cover;
+        background-position: center;
+        display: flex;
+        flex-direction: column;
+        justify-content: center;
+        align-items: center;
+        text-align: center;
+        color: var(--light);
+      }
+      .hero h1 {
+        font-family: "Playfair Display", serif;
+        font-size: 3.4rem;
+        margin-bottom: 14px;
+      }
+      .hero p {
+        max-width: 800px;
+        color: #a8b2d1;
+        font-size: 1.1rem;
+      }
+      main {
+        max-width: 1200px;
+        margin: 0 auto;
+        padding: 80px 24px;
+      }
+      .section-title {
+        text-align: center;
+        font-family: "Playfair Display", serif;
+        font-size: 2.4rem;
+        margin-bottom: 40px;
+      }
+      .features-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+        gap: 24px;
+      }
+      .card {
+        background: rgba(17, 34, 64, 0.7);
+        border: 1px solid rgba(100, 255, 218, 0.08);
+        border-radius: 12px;
+        padding: 20px;
+        text-align: center;
+        box-shadow: 0 6px 20px rgba(0, 0, 0, 0.4);
+      }
+      .card i {
+        font-size: 2rem;
+        color: var(--secondary);
+        margin-bottom: 10px;
+      }
+      .timeline {
+        position: relative;
+        margin: 60px 0;
+      }
+      .timeline::before {
+        content: "";
+        position: absolute;
+        left: 50%;
+        top: 0;
+        width: 2px;
+        height: 100%;
+        background: rgba(100, 255, 218, 0.3);
+      }
+      .step {
+        width: 45%;
+        padding: 20px;
+        background: rgba(17, 34, 64, 0.6);
+        border: 1px solid rgba(100, 255, 218, 0.1);
+        border-radius: 10px;
+        position: relative;
+        margin-bottom: 30px;
+      }
+      .step:nth-child(odd) {
+        left: 0;
+      }
+      .step:nth-child(even) {
+        left: 55%;
+      }
+      .step i {
+        color: var(--secondary);
+        font-size: 1.5rem;
+        margin-bottom: 6px;
+      }
+      .testimonials {
+        margin-top: 80px;
+        text-align: center;
+      }
+      .testimonial {
+        background: rgba(17, 34, 64, 0.7);
+        border-radius: 12px;
+        padding: 20px;
+        max-width: 700px;
+        margin: 0 auto 20px;
+        border: 1px solid rgba(100, 255, 218, 0.1);
+      }
+      footer {
+        background: rgba(2, 12, 27, 0.9);
+        padding: 40px 0;
+        text-align: center;
+        color: #9fb0d6;
+        margin-top: 60px;
+        font-size: 0.9rem;
+        border-top: 1px solid rgba(100, 255, 218, 0.08);
+      }
+      #backToTop {
+        position: fixed;
+        bottom: 30px;
+        left: 30px;
+        width: 50px;
+        height: 50px;
+        border: none;
+        border-radius: 50%;
+        background: linear-gradient(45deg, var(--secondary), #4fd3c4);
+        color: var(--primary);
+        font-size: 18px;
+        cursor: pointer;
+        display: none;
+        box-shadow: 0 0 20px rgba(100, 255, 218, 0.4);
+      }
+    </style>
+  </head>
+  <body>
+    <header id="main-header">
+      <div class="header-content">
+        <a href="index.html" class="logo"
+          ><i class="fas fa-compass"></i> Wander<span
+            style="color: var(--secondary)"
+            >AI</span
+          ></a
+        >
+        <nav class="nav-links">
+          <a href="index.html">Home</a>
+          <a href="discover.html" class="active">Discover</a>
+          <a href="destinations.html">Destinations</a>
+          <a href="planner.html">AI Planner</a>
+          <a href="community.html">Community</a>
+        </nav>
+        <div>
+          <button class="btn btn-secondary">Sign In</button
+          ><button class="btn btn-primary">Get Started</button>
+        </div>
+      </div>
+    </header>
+
+    <section class="hero" data-aos="fade-up">
+      <h1>Discover the Future of Travel</h1>
+      <p>
+        WanderAI revolutionizes trip planning through intelligent algorithms,
+        personalized itineraries, and global insights — all powered by AI.
+      </p>
+    </section>
+
+    <main>
+      <h2 class="section-title" data-aos="fade-up">Why Choose WanderAI?</h2>
+      <div class="features-grid">
+        <div class="card" data-aos="fade-right">
+          <i class="fas fa-robot"></i>
+          <h3>AI-Driven Planning</h3>
+          <p>
+            Let AI handle your travel research — it learns your preferences and
+            creates day-by-day itineraries tailored to you.
+          </p>
+        </div>
+        <div class="card" data-aos="fade-up">
+          <i class="fas fa-globe-asia"></i>
+          <h3>Global Insights</h3>
+          <p>
+            Get real-time travel suggestions for destinations across 100+
+            countries using live data and imagery.
+          </p>
+        </div>
+        <div class="card" data-aos="fade-left">
+          <i class="fas fa-wallet"></i>
+          <h3>Budget Optimization</h3>
+          <p>
+            Maximize your experiences while staying within budget with smart AI
+            spending suggestions.
+          </p>
+        </div>
+      </div>
+
+      <h2 class="section-title" data-aos="fade-up" style="margin-top: 70px">
+        How It Works
+      </h2>
+      <div class="timeline">
+        <div class="step" data-aos="fade-right">
+          <i class="fas fa-user"></i>
+          <h4>Step 1: Share Your Preferences</h4>
+          <p>Tell WanderAI your travel goals, dates, and budget.</p>
+        </div>
+        <div class="step" data-aos="fade-left">
+          <i class="fas fa-brain"></i>
+          <h4>Step 2: AI Analyzes</h4>
+          <p>
+            Our engine processes your input and matches it with global data.
+          </p>
+        </div>
+        <div class="step" data-aos="fade-right">
+          <i class="fas fa-map-marked-alt"></i>
+          <h4>Step 3: Get Smart Itineraries</h4>
+          <p>
+            Instantly receive customized travel plans with detailed day-by-day
+            suggestions.
+          </p>
+        </div>
+        <div class="step" data-aos="fade-left">
+          <i class="fas fa-plane"></i>
+          <h4>Step 4: Travel & Explore</h4>
+          <p>Use the generated plan and enjoy your AI-assisted adventure!</p>
+        </div>
+      </div>
+
+      <section class="testimonials" data-aos="fade-up">
+        <h2 class="section-title">What Travelers Say</h2>
+        <div class="testimonial">
+          <p>
+            "WanderAI made my Europe trip seamless — from budget tracking to
+            local recommendations. Absolutely brilliant!"
+          </p>
+          <p style="color: var(--secondary); font-weight: 600">
+            — Ananya Sharma
+          </p>
+        </div>
+        <div class="testimonial">
+          <p>
+            "It planned my 5-day Bali trip better than any agent! The AI
+            itinerary was spot-on with our vibe."
+          </p>
+          <p style="color: var(--secondary); font-weight: 600">— Rohan Mehta</p>
+        </div>
+        <div class="testimonial">
+          <p>
+            "Loved how it suggested offbeat locations in India I’d never have
+            found on my own!"
+          </p>
+          <p style="color: var(--secondary); font-weight: 600">— Priya Nair</p>
+        </div>
+      </section>
+    </main>
+
+    <button id="backToTop"><i class="fas fa-arrow-up"></i></button>
+    <footer>© 2025 WanderAI | Created by Vivek Raghav</footer>
+
+    <script src="https://unpkg.com/aos@2.3.1/dist/aos.js"></script>
+    <script>
+      AOS.init({ duration: 900, easing: "ease-out-cubic", once: false });
+      const header = document.getElementById("main-header");
+      window.addEventListener("scroll", () =>
+        header.classList.toggle("scrolled", window.scrollY > 40)
+      );
+      const topBtn = document.getElementById("backToTop");
+      window.addEventListener("scroll", () => {
+        topBtn.style.display = window.scrollY > 500 ? "block" : "none";
+      });
+      topBtn.onclick = () => window.scrollTo({ top: 0, behavior: "smooth" });
+    </script>
+  </body>
+</html>

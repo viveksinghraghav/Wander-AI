@@ -1,0 +1,541 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>WanderAI | Intelligent Travel Planner</title>
+
+    <!-- Fonts & Icons -->
+    <link
+      rel="stylesheet"
+      href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css"
+    />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;600;700&family=Playfair+Display:wght@600&display=swap"
+      rel="stylesheet"
+    />
+    <link href="https://unpkg.com/aos@2.3.1/dist/aos.css" rel="stylesheet" />
+
+    <style>
+      :root {
+        --primary: #0a192f;
+        --secondary: #64ffda;
+        --light: #e6f1ff;
+        --dark: #020c1b;
+      }
+      * {
+        box-sizing: border-box;
+        margin: 0;
+        padding: 0;
+        font-family: "Montserrat", sans-serif;
+      }
+      body {
+        background: linear-gradient(135deg, var(--dark), var(--primary));
+        color: var(--light);
+        overflow-x: hidden;
+      }
+
+      header {
+        position: fixed;
+        top: 0;
+        left: 0;
+        width: 100%;
+        background: rgba(10, 25, 47, 0.85);
+        border-bottom: 1px solid rgba(100, 255, 218, 0.08);
+        backdrop-filter: blur(10px);
+        z-index: 1000;
+        transition: background 0.3s ease;
+      }
+      header.scrolled {
+        background: rgba(10, 25, 47, 0.95);
+      }
+      .header-content {
+        max-width: 1300px;
+        margin: 0 auto;
+        padding: 14px 24px;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+      }
+      .logo {
+        color: var(--light);
+        font-family: "Playfair Display", serif;
+        font-size: 1.6rem;
+        text-decoration: none;
+        font-weight: 700;
+        display: flex;
+        align-items: center;
+        gap: 10px;
+      }
+      .logo i {
+        color: var(--secondary);
+      }
+      nav.nav-links {
+        display: flex;
+        gap: 24px;
+      }
+      nav.nav-links a {
+        color: #a8b2d1;
+        text-decoration: none;
+        position: relative;
+        transition: 0.3s;
+      }
+      nav.nav-links a:hover,
+      nav.nav-links a.active {
+        color: var(--secondary);
+      }
+      nav.nav-links a::after {
+        content: "";
+        position: absolute;
+        bottom: -6px;
+        left: 0;
+        width: 0;
+        height: 2px;
+        background: var(--secondary);
+        transition: width 0.3s ease;
+      }
+      nav.nav-links a:hover::after {
+        width: 100%;
+      }
+
+      .btn {
+        border: none;
+        padding: 10px 18px;
+        border-radius: 40px;
+        font-weight: 600;
+        cursor: pointer;
+        transition: all 0.3s ease;
+      }
+      .btn-primary {
+        background: linear-gradient(45deg, var(--secondary), #4fd3c4);
+        color: var(--primary);
+        box-shadow: 0 0 18px rgba(100, 255, 218, 0.25);
+      }
+      .btn-primary:hover {
+        transform: translateY(-3px) scale(1.03);
+      }
+      .btn-secondary {
+        background: transparent;
+        border: 1px solid rgba(100, 255, 218, 0.4);
+        color: var(--secondary);
+      }
+      .btn-secondary:hover {
+        background: rgba(100, 255, 218, 0.12);
+        transform: translateY(-3px);
+      }
+
+      /* Hero */
+      .hero {
+        height: 100vh;
+        position: relative;
+        display: flex;
+        flex-direction: column;
+        justify-content: center;
+        align-items: center;
+        text-align: center;
+        overflow: hidden;
+      }
+      .hero-bg {
+        position: absolute;
+        inset: 0;
+        z-index: -1;
+      }
+      .hero-bg img {
+        width: 100%;
+        height: 100%;
+        object-fit: cover;
+        position: absolute;
+        opacity: 0;
+        transition: opacity 1s ease;
+      }
+      .hero-bg img.active {
+        opacity: 1;
+      }
+      .hero h1 {
+        font-family: "Playfair Display", serif;
+        font-size: 3.6rem;
+        margin-bottom: 18px;
+        line-height: 1.1;
+      }
+      .hero h1 span {
+        background: linear-gradient(45deg, var(--secondary), #bffbed);
+        -webkit-background-clip: text;
+        -webkit-text-fill-color: transparent;
+      }
+      .hero p {
+        max-width: 800px;
+        margin: 0 auto 22px;
+        color: #a8b2d1;
+        font-size: 1.1rem;
+      }
+      .hero .btn-group {
+        display: flex;
+        gap: 14px;
+        justify-content: center;
+      }
+      .hero::after {
+        content: "";
+        position: absolute;
+        bottom: 0;
+        left: 0;
+        width: 100%;
+        height: 100px;
+        background: linear-gradient(
+          0deg,
+          rgba(10, 25, 47, 1) 0%,
+          rgba(10, 25, 47, 0) 100%
+        );
+      }
+
+      /* Floating Shapes */
+      .background-animation {
+        position: fixed;
+        inset: 0;
+        z-index: -2;
+        overflow: hidden;
+      }
+      .floating-shape {
+        position: absolute;
+        background: rgba(100, 255, 218, 0.06);
+        border-radius: 50%;
+        filter: blur(25px);
+        animation: float 20s infinite linear;
+      }
+      .shape-1 {
+        width: 300px;
+        height: 300px;
+        top: 15%;
+        left: 8%;
+        animation-delay: 0s;
+      }
+      .shape-2 {
+        width: 220px;
+        height: 220px;
+        top: 60%;
+        left: 75%;
+        animation-delay: 4s;
+      }
+      .shape-3 {
+        width: 180px;
+        height: 180px;
+        top: 80%;
+        left: 20%;
+        animation-delay: 8s;
+      }
+      @keyframes float {
+        0%,
+        100% {
+          transform: translate(0, 0);
+        }
+        50% {
+          transform: translate(40px, 60px);
+        }
+      }
+
+      /* Back to top */
+      #backToTop {
+        position: fixed;
+        bottom: 30px;
+        left: 30px;
+        width: 50px;
+        height: 50px;
+        border: none;
+        border-radius: 50%;
+        background: linear-gradient(45deg, var(--secondary), #4fd3c4);
+        color: var(--primary);
+        font-size: 18px;
+        cursor: pointer;
+        display: none;
+        box-shadow: 0 0 20px rgba(100, 255, 218, 0.4);
+      }
+      #backToTop:hover {
+        transform: translateY(-4px);
+      }
+
+      @media (max-width: 768px) {
+        .hero h1 {
+          font-size: 2.4rem;
+        }
+        nav.nav-links {
+          display: none;
+        }
+        .hero p {
+          font-size: 0.95rem;
+          padding: 0 20px;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <!-- Floating Background -->
+    <div class="background-animation">
+      <div class="floating-shape shape-1"></div>
+      <div class="floating-shape shape-2"></div>
+      <div class="floating-shape shape-3"></div>
+    </div>
+
+    <!-- Header -->
+    <header id="main-header">
+      <div class="header-content">
+        <a href="#" class="logo"
+          ><i class="fas fa-compass"></i> Wander<span
+            style="color: var(--secondary)"
+            >AI</span
+          ></a
+        >
+        <nav class="nav-links">
+          <a href="#home" class="active">Home</a>
+          <a href="discover.html">Discover</a>
+          <a href="destinations.html">Destinations</a>
+          <a href="planner.html">AI Planner</a>
+          <a href="community.html">Community</a>
+        </nav>
+        <div>
+          <button class="btn btn-secondary">Sign In</button>
+          <button class="btn btn-primary">Get Started</button>
+        </div>
+      </div>
+    </header>
+
+    <!-- Hero Section -->
+    <section class="hero" id="home">
+      <div class="hero-bg" id="hero-bg">
+        <img
+          src="https://source.unsplash.com/1600x900/?goa,beach"
+          class="active"
+          alt="Goa"
+        />
+        <img
+          src="https://source.unsplash.com/1600x900/?kerala,backwaters"
+          alt="Kerala"
+        />
+        <img
+          src="https://source.unsplash.com/1600x900/?manali,mountains"
+          alt="Manali"
+        />
+        <img
+          src="https://source.unsplash.com/1600x900/?ladakh,roadtrip"
+          alt="Ladakh"
+        />
+        <img
+          src="https://source.unsplash.com/1600x900/?jaipur,fort"
+          alt="Jaipur"
+        />
+      </div>
+      <h1 data-aos="fade-down">
+        Reimagine Your Journey with <span>WanderAI</span>
+      </h1>
+      <p data-aos="fade-up" data-aos-delay="150">
+        Your intelligent travel companion that designs personalized itineraries,
+        suggests global experiences, and optimizes your trips through AI.
+      </p>
+      <div class="btn-group" data-aos="zoom-in" data-aos-delay="300">
+        <button class="btn btn-primary" id="try-ai">
+          <i class="fas fa-robot"></i> Try AI Assistant
+        </button>
+        <button class="btn btn-secondary" id="explore-btn">
+          <i class="fas fa-globe"></i> Explore Destinations
+        </button>
+      </div>
+    </section>
+
+    <!-- AI Chat -->
+    <div
+      class="ai-chat-container"
+      style="position: fixed; bottom: 24px; right: 24px; z-index: 1500"
+    >
+      <div
+        class="ai-chat-button"
+        id="ai-chat-toggle"
+        style="
+          width: 64px;
+          height: 64px;
+          border-radius: 50%;
+          display: flex;
+          align-items: center;
+          justify-content: center;
+          background: linear-gradient(45deg, var(--secondary), #4fd3c4);
+          color: var(--primary);
+          box-shadow: 0 0 25px rgba(100, 255, 218, 0.4);
+          cursor: pointer;
+        "
+      >
+        <i class="fas fa-robot fa-lg"></i>
+      </div>
+      <div
+        class="ai-chat-window"
+        id="ai-chat-window"
+        style="
+          width: 340px;
+          height: 480px;
+          background: rgba(10, 25, 47, 0.96);
+          border-radius: 14px;
+          display: none;
+          flex-direction: column;
+          overflow: hidden;
+          border: 1px solid rgba(100, 255, 218, 0.08);
+          box-shadow: 0 10px 30px rgba(0, 0, 0, 0.6);
+          backdrop-filter: blur(10px);
+        "
+      >
+        <div
+          style="
+            padding: 14px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            border-bottom: 1px solid rgba(100, 255, 218, 0.06);
+          "
+        >
+          <i class="fas fa-robot" style="color: var(--secondary)"></i
+          ><strong>WanderAI Assistant</strong>
+        </div>
+        <div
+          id="ai-chat-messages"
+          style="
+            flex: 1;
+            padding: 12px;
+            overflow-y: auto;
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+          "
+        >
+          <div
+            style="
+              align-self: flex-start;
+              background: rgba(17, 34, 64, 0.85);
+              padding: 10px 12px;
+              border-radius: 10px;
+              max-width: 80%;
+            "
+          >
+            👋 Hi! I’m your travel assistant. Ask me about destinations or
+            itineraries.
+          </div>
+        </div>
+        <div
+          style="
+            padding: 10px;
+            border-top: 1px solid rgba(100, 255, 218, 0.06);
+            display: flex;
+            gap: 8px;
+          "
+        >
+          <input
+            id="ai-chat-input"
+            placeholder="Ask about travel..."
+            style="
+              flex: 1;
+              padding: 10px;
+              border-radius: 999px;
+              background: rgba(17, 34, 64, 0.7);
+              border: 1px solid rgba(100, 255, 218, 0.1);
+              color: var(--light);
+            "
+          />
+          <button
+            id="ai-chat-send"
+            style="
+              width: 42px;
+              height: 42px;
+              border: none;
+              border-radius: 50%;
+              background: linear-gradient(45deg, var(--secondary), #4fd3c4);
+              color: var(--primary);
+              cursor: pointer;
+            "
+          >
+            <i class="fas fa-paper-plane"></i>
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Back to Top -->
+    <button id="backToTop"><i class="fas fa-arrow-up"></i></button>
+
+    <script src="https://unpkg.com/aos@2.3.1/dist/aos.js"></script>
+    <script>
+      AOS.init({ duration: 900, easing: "ease-out-cubic", once: false });
+      const header = document.getElementById("main-header");
+      window.addEventListener("scroll", () =>
+        header.classList.toggle("scrolled", window.scrollY > 40)
+      );
+      const topBtn = document.getElementById("backToTop");
+      window.addEventListener("scroll", () => {
+        topBtn.style.display = window.scrollY > 500 ? "block" : "none";
+      });
+      topBtn.onclick = () => window.scrollTo({ top: 0, behavior: "smooth" });
+
+      // Slideshow
+      const slides = document.querySelectorAll("#hero-bg img");
+      let index = 0;
+      setInterval(() => {
+        slides[index].classList.remove("active");
+        index = (index + 1) % slides.length;
+        slides[index].classList.add("active");
+      }, 6000);
+
+      // Navigation buttons
+      document.getElementById("explore-btn").onclick = () =>
+        (location.href = "destinations.html");
+      document.getElementById("try-ai").onclick = () => toggleChat(true);
+
+      // AI Chat logic
+      const chatWin = document.getElementById("ai-chat-window");
+      const chatBtn = document.getElementById("ai-chat-toggle");
+      const chatInput = document.getElementById("ai-chat-input");
+      const chatSend = document.getElementById("ai-chat-send");
+      const chatBox = document.getElementById("ai-chat-messages");
+      function toggleChat(forceOpen) {
+        chatWin.style.display =
+          forceOpen ||
+          chatWin.style.display === "none" ||
+          chatWin.style.display === ""
+            ? "flex"
+            : "none";
+      }
+      chatBtn.onclick = () => toggleChat();
+      function addMsg(text, cls) {
+        const msg = document.createElement("div");
+        msg.textContent = text;
+        msg.style.cssText =
+          "padding:10px 12px;border-radius:10px;max-width:80%;margin:4px 0;";
+        msg.style.alignSelf = cls === "ai" ? "flex-start" : "flex-end";
+        msg.style.background =
+          cls === "ai" ? "rgba(17,34,64,0.85)" : "rgba(100,255,218,0.15)";
+        chatBox.appendChild(msg);
+        chatBox.scrollTop = chatBox.scrollHeight;
+      }
+      async function aiReply(input) {
+        input = input.toLowerCase();
+        if (input.includes("plan") || input.includes("itinerary"))
+          return "🧭 Here’s a sample 5-day plan: Day 1 city tour · Day 2 culture · Day 3 relax · Day 4 explore · Day 5 depart.";
+        if (input.includes("beach"))
+          return "🏖️ Try Goa, Maldives or Bali for the perfect beach escape!";
+        if (input.includes("mountain"))
+          return "⛰️ Consider Manali or Himachal for breathtaking views.";
+        return '✨ I can suggest destinations, create plans and estimate budgets — try "Plan 3 days in Paris under $1000".';
+      }
+      chatSend.onclick = async () => {
+        const val = chatInput.value.trim();
+        if (!val) return;
+        addMsg(val, "user");
+        chatInput.value = "";
+        setTimeout(async () => addMsg(await aiReply(val), "ai"), 700);
+      };
+      chatInput.addEventListener("keypress", (e) => {
+        if (e.key === "Enter") chatSend.click();
+      });
+
+      // Auto open chat once for 8s
+      window.addEventListener("load", () => {
+        toggleChat(true);
+        setTimeout(() => {
+          chatWin.style.display = "none";
+        }, 8000);
+      });
+    </script>
+  </body>
+</html>

@@ -1,0 +1,824 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>WanderAI | Intelligent Travel Planning Platform</title>
+
+    <!-- Fonts & Icons -->
+    <link
+      rel="stylesheet"
+      href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css"
+    />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600;700;800&family=Playfair+Display:wght@500;600;700&display=swap"
+      rel="stylesheet"
+    />
+    <link href="https://unpkg.com/aos@2.3.1/dist/aos.css" rel="stylesheet" />
+
+    <style>
+      /* === Base & Variables === */
+      * {
+        margin: 0;
+        padding: 0;
+        box-sizing: border-box;
+        font-family: "Montserrat", sans-serif;
+      }
+      :root {
+        --primary: #0a192f;
+        --secondary: #64ffda;
+        --accent: #8892b0;
+        --light: #e6f1ff;
+        --dark: #020c1b;
+        --gradient: linear-gradient(135deg, #0a192f 0%, #112240 100%);
+      }
+      html {
+        scroll-behavior: smooth;
+      }
+      body {
+        background: var(--gradient);
+        color: var(--light);
+        overflow-x: hidden;
+      }
+      .container {
+        max-width: 1300px;
+        margin: 0 auto;
+        padding: 0 24px;
+      }
+
+      /* === Header === */
+      header {
+        position: fixed;
+        top: 0;
+        left: 0;
+        width: 100%;
+        z-index: 1000;
+        background: rgba(10, 25, 47, 0.85);
+        backdrop-filter: blur(10px);
+        border-bottom: 1px solid rgba(100, 255, 218, 0.08);
+        transition: all 0.3s ease;
+      }
+      header.scrolled {
+        background: rgba(10, 25, 47, 0.95);
+      }
+      .header-content {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        padding: 14px 0;
+      }
+      .logo {
+        font-family: "Playfair Display", serif;
+        font-weight: 700;
+        color: var(--light);
+        text-decoration: none;
+        font-size: 1.6rem;
+        display: flex;
+        align-items: center;
+        gap: 10px;
+      }
+      .logo i {
+        color: var(--secondary);
+      }
+      nav.nav-links {
+        display: flex;
+        gap: 24px;
+      }
+      nav.nav-links a {
+        color: #a8b2d1;
+        text-decoration: none;
+        position: relative;
+        transition: 0.3s;
+      }
+      nav.nav-links a:hover,
+      nav.nav-links a.active {
+        color: var(--secondary);
+      }
+      nav.nav-links a::after {
+        content: "";
+        position: absolute;
+        bottom: -6px;
+        left: 0;
+        width: 0;
+        height: 2px;
+        background: var(--secondary);
+        transition: width 0.3s ease;
+      }
+      nav.nav-links a:hover::after {
+        width: 100%;
+      }
+
+      .btn {
+        border: none;
+        padding: 10px 18px;
+        border-radius: 40px;
+        font-weight: 600;
+        cursor: pointer;
+        transition: all 0.3s ease;
+      }
+      .btn-primary {
+        background: linear-gradient(45deg, var(--secondary), #4fd3c4);
+        color: var(--primary);
+        box-shadow: 0 0 18px rgba(100, 255, 218, 0.25);
+      }
+      .btn-primary:hover {
+        transform: translateY(-3px) scale(1.03);
+      }
+      .btn-secondary {
+        background: transparent;
+        border: 1px solid rgba(100, 255, 218, 0.4);
+        color: var(--secondary);
+      }
+      .btn-secondary:hover {
+        background: rgba(100, 255, 218, 0.12);
+        transform: translateY(-3px);
+      }
+
+      /* === Hero Section === */
+      .hero {
+        height: 100vh;
+        background: linear-gradient(
+            180deg,
+            rgba(10, 25, 47, 0.7),
+            rgba(10, 25, 47, 0.95)
+          ),
+          url("https://source.unsplash.com/1600x900/?travel,landscape");
+        background-attachment: fixed;
+        background-size: cover;
+        background-position: center;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        text-align: center;
+        flex-direction: column;
+        color: var(--light);
+        position: relative;
+      }
+      .hero h1 {
+        font-family: "Playfair Display", serif;
+        font-size: 3.6rem;
+        margin-bottom: 18px;
+        line-height: 1.1;
+        animation: fadeInDown 1s ease;
+      }
+      .hero h1 span {
+        background: linear-gradient(45deg, var(--secondary), #bffbed);
+        -webkit-background-clip: text;
+        -webkit-text-fill-color: transparent;
+      }
+      .hero p {
+        max-width: 800px;
+        margin: 0 auto 22px;
+        color: #a8b2d1;
+        font-size: 1.1rem;
+        animation: fadeInUp 1s ease;
+      }
+      .hero .btn-group {
+        display: flex;
+        gap: 14px;
+        justify-content: center;
+      }
+      .hero::after {
+        content: "";
+        position: absolute;
+        bottom: 0;
+        left: 0;
+        width: 100%;
+        height: 100px;
+        background: linear-gradient(
+          0deg,
+          rgba(10, 25, 47, 1) 0%,
+          rgba(10, 25, 47, 0) 100%
+        );
+      }
+
+      /* Animations */
+      @keyframes fadeInUp {
+        from {
+          opacity: 0;
+          transform: translateY(20px);
+        }
+        to {
+          opacity: 1;
+          transform: translateY(0);
+        }
+      }
+      @keyframes fadeInDown {
+        from {
+          opacity: 0;
+          transform: translateY(-20px);
+        }
+        to {
+          opacity: 1;
+          transform: translateY(0);
+        }
+      }
+
+      /* Floating background shapes */
+      .background-animation {
+        position: fixed;
+        inset: 0;
+        z-index: -1;
+        overflow: hidden;
+      }
+      .floating-shape {
+        position: absolute;
+        background: rgba(100, 255, 218, 0.06);
+        border-radius: 50%;
+        filter: blur(25px);
+        animation: float 20s infinite linear;
+      }
+      .shape-1 {
+        width: 300px;
+        height: 300px;
+        top: 15%;
+        left: 8%;
+        animation-delay: 0s;
+      }
+      .shape-2 {
+        width: 220px;
+        height: 220px;
+        top: 60%;
+        left: 75%;
+        animation-delay: 4s;
+      }
+      .shape-3 {
+        width: 180px;
+        height: 180px;
+        top: 80%;
+        left: 20%;
+        animation-delay: 8s;
+      }
+      @keyframes float {
+        0%,
+        100% {
+          transform: translate(0, 0);
+        }
+        50% {
+          transform: translate(40px, 60px);
+        }
+      }
+
+      /* Responsive */
+      @media (max-width: 768px) {
+        .hero h1 {
+          font-size: 2.4rem;
+        }
+        nav.nav-links {
+          display: none;
+        }
+        .hero p {
+          font-size: 0.95rem;
+          padding: 0 20px;
+        }
+        .btn {
+          padding: 8px 16px;
+          font-size: 0.9rem;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <!-- Floating Background -->
+    <div class="background-animation">
+      <div class="floating-shape shape-1"></div>
+      <div class="floating-shape shape-2"></div>
+      <div class="floating-shape shape-3"></div>
+    </div>
+
+    <!-- Header -->
+    <header id="main-header">
+      <div class="container header-content">
+        <a href="#" class="logo"
+          ><i class="fas fa-compass"></i> Wander<span
+            style="color: var(--secondary)"
+            >AI</span
+          ></a
+        >
+        <nav class="nav-links">
+          <a href="#home" class="active">Home</a>
+          <a href="#discover">Discover</a>
+          <a href="#destinations">Destinations</a>
+          <a href="#smart-itinerary">AI Planner</a>
+          <a href="#community">Community</a>
+        </nav>
+        <div class="user-actions">
+          <button class="btn btn-secondary">Sign In</button>
+          <button class="btn btn-primary">Get Started</button>
+        </div>
+      </div>
+    </header>
+
+    <!-- Hero Section -->
+    <section class="hero" id="home">
+      <h1 data-aos="fade-down">
+        Reimagine Your Journey with <span>WanderAI</span>
+      </h1>
+      <p data-aos="fade-up" data-aos-delay="150">
+        Your intelligent travel companion that designs personalized itineraries,
+        suggests global experiences, and optimizes your trips through AI.
+      </p>
+      <div class="btn-group" data-aos="zoom-in" data-aos-delay="300">
+        <button class="btn btn-primary">
+          <i class="fas fa-robot"></i> Try AI Assistant
+        </button>
+        <button class="btn btn-secondary">
+          <i class="fas fa-globe"></i> Explore Destinations
+        </button>
+      </div>
+    </section>
+  </body>
+</html>
+<!-- Discover Section -->
+<section class="container" id="discover" data-aos="fade-up">
+  <h2
+    class="section-title"
+    style="
+      text-align: center;
+      font-family: 'Playfair Display', serif;
+      font-size: 2.4rem;
+      margin: 80px 0 40px;
+    "
+  >
+    Why Choose <span style="color: var(--secondary)">WanderAI?</span>
+  </h2>
+  <div
+    class="features-grid"
+    style="
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+      gap: 24px;
+    "
+  >
+    <div class="card" data-aos="fade-right">
+      <div
+        style="
+          display: flex;
+          align-items: center;
+          gap: 14px;
+          margin-bottom: 10px;
+        "
+      >
+        <div
+          style="
+            width: 56px;
+            height: 56px;
+            border-radius: 12px;
+            background: linear-gradient(45deg, var(--secondary), #4fd3c4);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: var(--primary);
+            font-size: 22px;
+          "
+        >
+          <i class="fas fa-robot"></i>
+        </div>
+        <h3>AI-Driven Planning</h3>
+      </div>
+      <p style="color: #9fb0d6">
+        Instantly generate personalized trip itineraries that match your budget,
+        dates and travel style — powered by real AI insight.
+      </p>
+    </div>
+
+    <div class="card" data-aos="zoom-in">
+      <div
+        style="
+          display: flex;
+          align-items: center;
+          gap: 14px;
+          margin-bottom: 10px;
+        "
+      >
+        <div
+          style="
+            width: 56px;
+            height: 56px;
+            border-radius: 12px;
+            background: linear-gradient(45deg, #8a7bff, #6fe6ff);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: var(--primary);
+            font-size: 22px;
+          "
+        >
+          <i class="fas fa-map-signs"></i>
+        </div>
+        <h3>Global Discovery</h3>
+      </div>
+      <p style="color: #9fb0d6">
+        Browse curated destinations from every continent with real-time images
+        and data integration.
+      </p>
+    </div>
+
+    <div class="card" data-aos="fade-left">
+      <div
+        style="
+          display: flex;
+          align-items: center;
+          gap: 14px;
+          margin-bottom: 10px;
+        "
+      >
+        <div
+          style="
+            width: 56px;
+            height: 56px;
+            border-radius: 12px;
+            background: linear-gradient(45deg, #ffb86b, #ff7aa2);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: var(--primary);
+            font-size: 22px;
+          "
+        >
+          <i class="fas fa-wallet"></i>
+        </div>
+        <h3>Budget Optimization</h3>
+      </div>
+      <p style="color: #9fb0d6">
+        Let AI find the best experiences within your price range — save money
+        while traveling smarter.
+      </p>
+    </div>
+  </div>
+</section>
+
+<!-- Destinations Section -->
+<section
+  class="container"
+  id="destinations"
+  style="padding: 80px 0"
+  data-aos="fade-up"
+>
+  <div
+    style="
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 24px;
+    "
+  >
+    <h2 class="section-title" style="font-family: 'Playfair Display', serif">
+      Trending Destinations
+    </h2>
+    <button class="btn btn-secondary" id="btn-all">View All</button>
+  </div>
+  <div
+    class="destinations-grid"
+    id="destinations-grid"
+    style="
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+      gap: 24px;
+    "
+  >
+    <!-- JS will populate cards -->
+  </div>
+</section>
+
+<!-- Smart Itinerary Section -->
+<section
+  class="container"
+  id="smart-itinerary"
+  data-aos="fade-up"
+  style="padding: 80px 0"
+>
+  <h2
+    class="section-title"
+    style="
+      text-align: center;
+      font-family: 'Playfair Display', serif;
+      font-size: 2.4rem;
+      margin-bottom: 30px;
+    "
+  >
+    Plan Smarter with
+    <span style="color: var(--secondary)">AI Intelligence</span>
+  </h2>
+
+  <div class="card" style="margin-bottom: 30px" data-aos="zoom-in">
+    <h3 style="margin-bottom: 10px">Smart Itinerary Generator</h3>
+    <p style="color: #9fb0d6; margin-bottom: 14px">
+      Enter your destination and preferences — WanderAI builds a detailed
+      day-by-day plan instantly.
+    </p>
+    <div
+      style="
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+        gap: 12px;
+        margin-top: 12px;
+      "
+    >
+      <div>
+        <label>Destination</label
+        ><input
+          id="ai-destination"
+          placeholder="e.g., Bali"
+          style="
+            width: 100%;
+            padding: 10px;
+            border-radius: 8px;
+            background: rgba(17, 34, 64, 0.7);
+            border: 1px solid rgba(100, 255, 218, 0.1);
+            color: var(--light);
+          "
+        />
+      </div>
+      <div>
+        <label>Dates</label
+        ><input
+          id="ai-dates"
+          placeholder="MM/DD – MM/DD"
+          style="
+            width: 100%;
+            padding: 10px;
+            border-radius: 8px;
+            background: rgba(17, 34, 64, 0.7);
+            border: 1px solid rgba(100, 255, 218, 0.1);
+            color: var(--light);
+          "
+        />
+      </div>
+      <div>
+        <label>Budget (USD)</label
+        ><input
+          id="ai-budget"
+          placeholder="e.g., 1200"
+          style="
+            width: 100%;
+            padding: 10px;
+            border-radius: 8px;
+            background: rgba(17, 34, 64, 0.7);
+            border: 1px solid rgba(100, 255, 218, 0.1);
+            color: var(--light);
+          "
+        />
+      </div>
+      <div>
+        <label>Style</label>
+        <select
+          id="ai-style"
+          style="
+            width: 100%;
+            padding: 10px;
+            border-radius: 8px;
+            background: rgba(17, 34, 64, 0.7);
+            border: 1px solid rgba(100, 255, 218, 0.1);
+            color: var(--light);
+          "
+        >
+          <option value="">Select</option>
+          <option value="adventure">Adventure</option>
+          <option value="relaxation">Relaxation</option>
+          <option value="cultural">Cultural</option>
+          <option value="romantic">Romantic</option>
+        </select>
+      </div>
+    </div>
+    <button
+      class="btn btn-primary"
+      id="generate-itinerary"
+      style="margin-top: 18px"
+    >
+      <i class="fas fa-magic"></i> Generate Itinerary
+    </button>
+
+    <div id="itinerary-result" style="display: none; margin-top: 16px">
+      <h4>Your AI-Generated Plan:</h4>
+      <pre
+        id="itinerary-content"
+        style="white-space: pre-wrap; color: #cfeef0; font-size: 0.95rem"
+      ></pre>
+    </div>
+  </div>
+
+  <!-- Personality Quiz -->
+  <div class="card" data-aos="fade-up">
+    <h3 style="margin-bottom: 10px">Travel Personality Insight</h3>
+    <p style="color: #9fb0d6; margin-bottom: 10px">
+      Discover what kind of traveler you are and get tailored destination ideas.
+    </p>
+
+    <div class="quiz" style="margin-top: 10px">
+      <p><strong>1️⃣ When you travel, you prefer:</strong></p>
+      <div
+        class="quiz-options"
+        style="display: grid; gap: 8px; margin-bottom: 12px"
+      >
+        <div
+          class="quiz-option"
+          data-value="adventurer"
+          style="
+            padding: 10px;
+            border-radius: 8px;
+            background: rgba(17, 34, 64, 0.6);
+            cursor: pointer;
+          "
+        >
+          Adventure and exploration
+        </div>
+        <div
+          class="quiz-option"
+          data-value="relaxation"
+          style="
+            padding: 10px;
+            border-radius: 8px;
+            background: rgba(17, 34, 64, 0.6);
+            cursor: pointer;
+          "
+        >
+          Relaxation and luxury
+        </div>
+        <div
+          class="quiz-option"
+          data-value="cultural"
+          style="
+            padding: 10px;
+            border-radius: 8px;
+            background: rgba(17, 34, 64, 0.6);
+            cursor: pointer;
+          "
+        >
+          Cultural immersion
+        </div>
+        <div
+          class="quiz-option"
+          data-value="social"
+          style="
+            padding: 10px;
+            border-radius: 8px;
+            background: rgba(17, 34, 64, 0.6);
+            cursor: pointer;
+          "
+        >
+          Social and nightlife
+        </div>
+      </div>
+
+      <p><strong>2️⃣ Preferred stay type:</strong></p>
+      <div class="quiz-options" style="display: grid; gap: 8px">
+        <div
+          class="quiz-option"
+          data-value="luxury"
+          style="
+            padding: 10px;
+            border-radius: 8px;
+            background: rgba(17, 34, 64, 0.6);
+            cursor: pointer;
+          "
+        >
+          Luxury hotel / Resort
+        </div>
+        <div
+          class="quiz-option"
+          data-value="boutique"
+          style="
+            padding: 10px;
+            border-radius: 8px;
+            background: rgba(17, 34, 64, 0.6);
+            cursor: pointer;
+          "
+        >
+          Boutique stay
+        </div>
+        <div
+          class="quiz-option"
+          data-value="local"
+          style="
+            padding: 10px;
+            border-radius: 8px;
+            background: rgba(17, 34, 64, 0.6);
+            cursor: pointer;
+          "
+        >
+          Local homestay
+        </div>
+        <div
+          class="quiz-option"
+          data-value="eco"
+          style="
+            padding: 10px;
+            border-radius: 8px;
+            background: rgba(17, 34, 64, 0.6);
+            cursor: pointer;
+          "
+        >
+          Eco-friendly retreat
+        </div>
+      </div>
+    </div>
+
+    <button
+      class="btn btn-primary"
+      id="analyze-personality"
+      style="margin-top: 18px"
+    >
+      <i class="fas fa-brain"></i> Analyze My Profile
+    </button>
+    <div id="personality-result" style="display: none; margin-top: 14px">
+      <h4>Your Travel Personality:</h4>
+      <pre
+        id="personality-content"
+        style="white-space: pre-wrap; color: #cfeef0; font-size: 0.95rem"
+      ></pre>
+    </div>
+  </div>
+</section>
+  <!-- Footer -->
+  <footer style="background:rgba(2,12,27,0.9);padding:40px 0;border-top:1px solid rgba(100,255,218,0.06);" data-aos="fade-up">
+    <div class="container" style="display:flex;flex-wrap:wrap;justify-content:space-between;gap:20px;">
+      <div style="min-width:220px;">
+        <h3 style="color:var(--secondary);font-family:'Playfair Display',serif;">WanderAI</h3>
+        <p style="color:#9fb0d6;max-width:320px;">An intelligent platform that crafts personalized journeys, smart itineraries, and unforgettable travel experiences — powered by AI.</p>
+      </div>
+      <div style="min-width:220px;">
+        <h4 style="color:var(--secondary)">Connect</h4>
+        <div style="display:flex;gap:12px;margin-top:10px;">
+          <a href="#" style="color:var(--secondary);"><i class="fab fa-twitter"></i></a>
+          <a href="#" style="color:var(--secondary);"><i class="fab fa-instagram"></i></a>
+          <a href="#" style="color:var(--secondary);"><i class="fab fa-linkedin"></i></a>
+        </div>
+      </div>
+    </div>
+    <p style="text-align:center;color:#7585aa;margin-top:30px;font-size:0.9rem;">© 2025 WanderAI | Created by Vivek Raghav</p>
+  </footer>
+
+  <!-- AI Chat Widget -->
+  <div class="ai-chat-container" style="position:fixed;bottom:24px;right:24px;z-index:1500;">
+    <div class="ai-chat-button" id="ai-chat-toggle" style="width:64px;height:64px;border-radius:50%;display:flex;align-items:center;justify-content:center;background:linear-gradient(45deg,var(--secondary),#4fd3c4);color:var(--primary);box-shadow:0 0 25px rgba(100,255,218,0.4);cursor:pointer;">
+      <i class="fas fa-robot fa-lg"></i>
+    </div>
+    <div class="ai-chat-window" id="ai-chat-window" style="width:340px;height:480px;background:rgba(10,25,47,0.96);border-radius:14px;display:none;flex-direction:column;overflow:hidden;border:1px solid rgba(100,255,218,0.08);box-shadow:0 10px 30px rgba(0,0,0,0.6);backdrop-filter:blur(10px);">
+      <div class="ai-chat-header" style="padding:14px;display:flex;align-items:center;gap:8px;border-bottom:1px solid rgba(100,255,218,0.06);">
+        <i class="fas fa-robot" style="color:var(--secondary)"></i><strong>WanderAI Assistant</strong>
+        <span style="margin-left:auto;font-size:12px;color:#9fb0d6;background:rgba(100,255,218,0.1);padding:4px 8px;border-radius:10px;">LIVE</span>
+      </div>
+      <div class="ai-chat-messages" id="ai-chat-messages" style="flex:1;padding:12px;overflow-y:auto;display:flex;flex-direction:column;gap:8px;">
+        <div class="message ai" style="align-self:flex-start;background:rgba(17,34,64,0.85);padding:10px 12px;border-radius:10px;max-width:80%;animation:fadeIn 0.4s;">👋 Hi! I’m your travel assistant. Ask me about destinations or itineraries.</div>
+      </div>
+      <div class="ai-chat-input" style="padding:10px;border-top:1px solid rgba(100,255,218,0.06);display:flex;gap:8px;">
+        <input id="ai-chat-input" placeholder="Ask about travel..." style="flex:1;padding:10px;border-radius:999px;background:rgba(17,34,64,0.7);border:1px solid rgba(100,255,218,0.1);color:var(--light);">
+        <button id="ai-chat-send" style="width:42px;height:42px;border:none;border-radius:50%;background:linear-gradient(45deg,var(--secondary),#4fd3c4);color:var(--primary);cursor:pointer;"><i class="fas fa-paper-plane"></i></button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Back to Top Button -->
+  <button id="backToTop" style="position:fixed;bottom:30px;left:30px;width:50px;height:50px;border:none;border-radius:50%;background:linear-gradient(45deg,var(--secondary),#4fd3c4);color:var(--primary);font-size:18px;cursor:pointer;display:none;box-shadow:0 0 20px rgba(100,255,218,0.4);"><i class="fas fa-arrow-up"></i></button>
+
+  <!-- JS Logic -->
+  <script src="https://unpkg.com/aos@2.3.1/dist/aos.js"></script>
+  <script>
+    AOS.init({duration:900,easing:'ease-out-cubic',once:true});
+
+    // Header scroll effect
+    const header=document.getElementById('main-header');
+    window.addEventListener('scroll',()=>{header.classList.toggle('scrolled',window.scrollY>40);});
+
+    // Back to top visibility
+    const topBtn=document.getElementById('backToTop');
+    window.addEventListener('scroll',()=>{topBtn.style.display=window.scrollY>500?'block':'none';});
+    topBtn.addEventListener('click',()=>window.scrollTo({top:0,behavior:'smooth'}));
+
+    // Chat toggle
+    const chatToggle=document.getElementById('ai-chat-toggle');
+    const chatWindow=document.getElementById('ai-chat-window');
+    chatToggle.onclick=()=>{chatWindow.style.display=chatWindow.style.display==='flex'?'none':'flex';};
+
+    // Chat send
+    const chatSend=document.getElementById('ai-chat-send');
+    const chatInput=document.getElementById('ai-chat-input');
+    const chatBox=document.getElementById('ai-chat-messages');
+    function addMsg(text,cls){
+      const msg=document.createElement('div');
+      msg.className='message '+cls;
+      msg.textContent=text;
+      msg.style.cssText='padding:10px 12px;border-radius:10px;max-width:80%;animation:fadeIn 0.4s;';
+      msg.style.alignSelf=cls==='ai'?'flex-start':'flex-end';
+      msg.style.background=cls==='ai'?'rgba(17,34,64,0.85)':'rgba(100,255,218,0.15)';
+      chatBox.appendChild(msg);
+      chatBox.scrollTop=chatBox.scrollHeight;
+    }
+    async function aiReply(input){
+      input=input.toLowerCase();
+      if(input.includes('plan')||input.includes('itinerary'))return'🧭 Here’s a sample 5-day plan: Day 1 city tour · Day 2 cultural visit · Day 3 relax · Day 4 shopping · Day 5 departure.';
+      if(input.includes('beach'))return'🏖️ Try Goa, Maldives or Bali for the perfect beach escape!';
+      if(input.includes('mountain'))return'⛰️ Consider Manali, Himachal or the Swiss Alps for breathtaking views.';
+      return'✨ I can suggest destinations, create plans and estimate budgets — try asking "Plan 3 days in Paris under $1000".';
+    }
+    chatSend.onclick=async()=>{
+      const val=chatInput.value.trim();
+      if(!val)return;
+      addMsg(val,'user');chatInput.value='';
+      setTimeout(async()=>{addMsg(await aiReply(val),'ai');},700);
+    };
+    chatInput.addEventListener('keypress',e=>{if(e.key==='Enter')chatSend.click();});
+  </script>
+</body>
+</html>

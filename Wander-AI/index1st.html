@@ -1,0 +1,1709 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>WanderAI | Real AI Travel Assistant</title>
+
+    <link
+      rel="stylesheet"
+      href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css"
+    />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Montserrat:wght@300;400;500;600;700;800&family=Playfair+Display:wght@400;500;600;700&display=swap"
+      rel="stylesheet"
+    />
+
+    <style>
+      /* --- Variables & base --- */
+      * {
+        box-sizing: border-box;
+        margin: 0;
+        padding: 0;
+        font-family: "Montserrat", sans-serif;
+      }
+      :root {
+        --primary: #0a192f;
+        --secondary: #64ffda;
+        --accent: #8892b0;
+        --light: #e6f1ff;
+        --dark: #020c1b;
+        --card: rgba(17, 34, 64, 0.6);
+        --glass: rgba(17, 34, 64, 0.35);
+      }
+      body {
+        background: linear-gradient(
+          135deg,
+          var(--dark) 0%,
+          var(--primary) 100%
+        );
+        color: #ccd6f6;
+        min-height: 100vh;
+        overflow-x: hidden;
+      }
+      .container {
+        width: 100%;
+        max-width: 1400px;
+        margin: 0 auto;
+        padding: 0 20px;
+      }
+
+      /* --- Header --- */
+      header {
+        position: fixed;
+        top: 0;
+        left: 0;
+        width: 100%;
+        z-index: 1200;
+        background: rgba(10, 25, 47, 0.9);
+        backdrop-filter: blur(12px);
+        padding: 14px 0;
+        border-bottom: 1px solid rgba(100, 255, 218, 0.08);
+        box-shadow: 0 6px 30px rgba(0, 0, 0, 0.4);
+      }
+      .header-content {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 20px;
+      }
+      .logo {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        color: var(--light);
+        text-decoration: none;
+        font-weight: 800;
+        font-family: "Playfair Display", serif;
+        font-size: 1.6rem;
+      }
+      .logo i {
+        color: var(--secondary);
+        font-size: 1.6rem;
+      }
+      .logo span {
+        color: var(--secondary);
+        -webkit-background-clip: text;
+        -webkit-text-fill-color: transparent;
+      }
+      nav.nav-links {
+        display: flex;
+        gap: 22px;
+        align-items: center;
+      }
+      nav.nav-links a {
+        color: #a8b2d1;
+        text-decoration: none;
+        font-weight: 500;
+        padding: 6px 0;
+        position: relative;
+      }
+      nav.nav-links a.active {
+        color: var(--secondary);
+      }
+      nav.nav-links a:after {
+        content: "";
+        position: absolute;
+        left: 0;
+        bottom: -6px;
+        width: 0;
+        height: 3px;
+        background: linear-gradient(45deg, var(--secondary), #cafff0);
+        transition: width 0.25s;
+        border-radius: 2px;
+      }
+      nav.nav-links a:hover:after {
+        width: 100%;
+      }
+
+      .user-actions {
+        display: flex;
+        gap: 12px;
+        align-items: center;
+      }
+      .btn {
+        padding: 10px 18px;
+        border-radius: 50px;
+        cursor: pointer;
+        font-weight: 600;
+        border: none;
+      }
+      .btn-primary {
+        background: linear-gradient(45deg, var(--secondary), #4fd3c4);
+        color: var(--primary);
+        box-shadow: 0 6px 20px rgba(100, 255, 218, 0.12);
+      }
+      .btn-secondary {
+        background: transparent;
+        color: var(--secondary);
+        border: 2px solid rgba(100, 255, 218, 0.12);
+      }
+
+      .user-avatar {
+        width: 44px;
+        height: 44px;
+        border-radius: 50%;
+        background: linear-gradient(45deg, var(--secondary), #9ff3de);
+        color: var(--primary);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-weight: 700;
+        display: none;
+        cursor: pointer;
+      }
+
+      /* --- Background floating shapes --- */
+      .background-animation {
+        position: fixed;
+        inset: 0;
+        z-index: -1;
+        overflow: hidden;
+      }
+      .floating-shape {
+        position: absolute;
+        background: rgba(100, 255, 218, 0.06);
+        border-radius: 50%;
+        filter: blur(20px);
+        animation: float 25s infinite linear;
+      }
+      .shape-1 {
+        width: 380px;
+        height: 380px;
+        top: 8%;
+        left: 3%;
+        animation-delay: 0s;
+      }
+      .shape-2 {
+        width: 240px;
+        height: 240px;
+        top: 65%;
+        left: 78%;
+        animation-delay: 4s;
+      }
+      .shape-3 {
+        width: 180px;
+        height: 180px;
+        top: 78%;
+        left: 18%;
+        animation-delay: 9s;
+      }
+      .shape-4 {
+        width: 320px;
+        height: 320px;
+        top: 42%;
+        left: 70%;
+        animation-delay: 14s;
+      }
+      @keyframes float {
+        0% {
+          transform: translate(0, 0);
+        }
+        25% {
+          transform: translate(80px, 40px);
+        }
+        50% {
+          transform: translate(30px, 120px);
+        }
+        75% {
+          transform: translate(-40px, 60px);
+        }
+        100% {
+          transform: translate(0, 0);
+        }
+      }
+
+      /* --- Hero --- */
+      .hero {
+        padding: 160px 0 40px;
+        text-align: center;
+      }
+      .hero h1 {
+        font-size: 3.6rem;
+        line-height: 1.05;
+        font-family: "Playfair Display", serif;
+        margin-bottom: 18px;
+      }
+      .hero h1 span {
+        background: linear-gradient(45deg, var(--secondary), #bffbed);
+        -webkit-background-clip: text;
+        -webkit-text-fill-color: transparent;
+      }
+      .hero p {
+        color: #9fb0d6;
+        font-size: 1.05rem;
+        margin-bottom: 18px;
+        max-width: 900px;
+        margin-left: auto;
+        margin-right: auto;
+      }
+      .search-bar {
+        max-width: 680px;
+        margin: 0 auto 18px;
+        position: relative;
+      }
+      .search-bar input {
+        width: 100%;
+        padding: 16px 70px 16px 22px;
+        border-radius: 50px;
+        border: 2px solid rgba(100, 255, 218, 0.14);
+        background: rgba(17, 34, 64, 0.7);
+        color: var(--light);
+      }
+      .search-bar button {
+        position: absolute;
+        right: 8px;
+        top: 50%;
+        transform: translateY(-50%);
+        width: 46px;
+        height: 46px;
+        border-radius: 50%;
+        border: none;
+        background: linear-gradient(45deg, var(--secondary), #4fd3c4);
+        cursor: pointer;
+        color: var(--primary);
+      }
+
+      /* --- Home slideshow --- */
+      .slideshow {
+        margin-top: 18px;
+        max-width: 980px;
+        margin-left: auto;
+        margin-right: auto;
+        position: relative;
+        border-radius: 14px;
+        overflow: hidden;
+        box-shadow: 0 30px 80px rgba(0, 0, 0, 0.6);
+      }
+      .slide {
+        width: 100%;
+        height: 360px;
+        background-size: cover;
+        background-position: center;
+        display: none;
+        align-items: end;
+        padding: 28px;
+        color: var(--light);
+      }
+      .slide.show {
+        display: flex;
+      }
+      .slide .slide-card {
+        background: linear-gradient(
+          180deg,
+          rgba(2, 12, 27, 0) 0%,
+          rgba(2, 12, 27, 0.75) 60%
+        );
+        padding: 18px;
+        border-radius: 10px;
+        width: 60%;
+      }
+      .slideshow-controls {
+        position: absolute;
+        bottom: 14px;
+        right: 14px;
+        display: flex;
+        gap: 10px;
+      }
+
+      /* --- Sections & cards --- */
+      section {
+        padding: 70px 0;
+      }
+      .section-title {
+        text-align: center;
+        font-size: 2.4rem;
+        font-family: "Playfair Display", serif;
+        margin-bottom: 28px;
+        color: var(--light);
+      }
+      .features-grid,
+      .destinations-grid,
+      .recommendations-grid {
+        display: grid;
+        gap: 24px;
+        grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+        align-items: stretch;
+      }
+      .card {
+        background: var(--card);
+        border-radius: 14px;
+        padding: 18px;
+        border: 1px solid rgba(100, 255, 218, 0.06);
+        box-shadow: 0 10px 30px rgba(0, 0, 0, 0.4);
+      }
+      .destination-image {
+        width: 100%;
+        height: 180px;
+        object-fit: cover;
+        border-radius: 10px;
+        margin-bottom: 12px;
+      }
+
+      /* --- AI Chat --- */
+      .ai-chat-container {
+        position: fixed;
+        bottom: 22px;
+        right: 22px;
+        z-index: 1500;
+      }
+      .ai-chat-button {
+        width: 60px;
+        height: 60px;
+        border-radius: 50%;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        background: linear-gradient(45deg, var(--secondary), #4fd3c4);
+        color: var(--primary);
+        box-shadow: 0 8px 30px rgba(100, 255, 218, 0.12);
+        cursor: pointer;
+      }
+      .ai-chat-window {
+        width: 360px;
+        height: 520px;
+        background: rgba(10, 25, 47, 0.95);
+        border-radius: 14px;
+        display: none;
+        flex-direction: column;
+        overflow: hidden;
+        border: 1px solid rgba(100, 255, 218, 0.06);
+      }
+      .ai-chat-header {
+        padding: 14px;
+        display: flex;
+        gap: 10px;
+        align-items: center;
+        border-bottom: 1px solid rgba(100, 255, 218, 0.04);
+      }
+      .ai-chat-messages {
+        padding: 16px;
+        flex: 1;
+        overflow: auto;
+        display: flex;
+        flex-direction: column;
+        gap: 8px;
+      }
+      .message {
+        max-width: 80%;
+        padding: 10px 12px;
+        border-radius: 12px;
+        line-height: 1.35;
+      }
+      .message.ai {
+        background: rgba(17, 34, 64, 0.85);
+        align-self: flex-start;
+        border: 1px solid rgba(100, 255, 218, 0.04);
+      }
+      .message.user {
+        background: rgba(100, 255, 218, 0.12);
+        align-self: flex-end;
+        color: var(--light);
+      }
+      .ai-chat-input {
+        padding: 12px;
+        border-top: 1px solid rgba(100, 255, 218, 0.04);
+        display: flex;
+        gap: 8px;
+      }
+      .ai-chat-input input {
+        flex: 1;
+        padding: 10px 12px;
+        border-radius: 999px;
+        border: 1px solid rgba(100, 255, 218, 0.06);
+        background: rgba(17, 34, 64, 0.7);
+        color: var(--light);
+      }
+
+      /* --- Itinerary & quiz --- */
+      .itinerary-builder .form-group input,
+      .itinerary-builder .form-group select {
+        width: 100%;
+        padding: 10px 12px;
+        border-radius: 8px;
+        background: rgba(17, 34, 64, 0.7);
+        border: 1px solid rgba(100, 255, 218, 0.06);
+        color: var(--light);
+      }
+
+      /* --- Footer --- */
+      footer {
+        padding: 40px 0;
+        background: rgba(2, 12, 27, 0.9);
+        border-top: 1px solid rgba(100, 255, 218, 0.04);
+        margin-top: 30px;
+      }
+
+      /* --- Responsive --- */
+      @media (max-width: 900px) {
+        .hero h1 {
+          font-size: 2.2rem;
+        }
+        .slide {
+          height: 220px;
+        }
+        .ai-chat-window {
+          width: 300px;
+          height: 420px;
+        }
+        nav.nav-links {
+          display: none;
+        }
+        .header-content {
+          gap: 10px;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <!-- floating shapes -->
+    <div class="background-animation">
+      <div class="floating-shape shape-1"></div>
+      <div class="floating-shape shape-2"></div>
+      <div class="floating-shape shape-3"></div>
+      <div class="floating-shape shape-4"></div>
+    </div>
+
+    <!-- Header -->
+    <header>
+      <div class="container header-content">
+        <a class="logo" href="#"
+          ><i class="fas fa-compass"></i> Wander<span>AI</span></a
+        >
+
+        <nav class="nav-links" id="nav-links">
+          <a href="#home" data-target="home-section" class="active">Home</a>
+          <a href="#discover" data-target="discover-section">Discover</a>
+          <a href="#destinations" data-target="destinations-section"
+            >Destinations</a
+          >
+          <a href="#ai-guide" data-target="smart-itinerary-section"
+            >AI Travel Guide</a
+          >
+          <a href="#community" data-target="community-section">Community</a>
+        </nav>
+
+        <div class="user-actions">
+          <div class="auth-buttons" id="auth-buttons">
+            <button class="btn btn-secondary" id="login-btn">Sign In</button>
+            <button class="btn btn-primary" id="register-btn">
+              Get Started
+            </button>
+          </div>
+          <div class="user-menu" id="user-menu">
+            <div class="user-avatar" id="user-avatar">JD</div>
+          </div>
+        </div>
+      </div>
+    </header>
+
+    <!-- Hero -->
+    <section class="hero container" id="home-section">
+      <h1>Real AI-Powered <span>Travel Planning</span></h1>
+      <p>
+        AI assistant that understands your preferences and creates smart
+        itineraries, recommendations and travel personality insights.
+      </p>
+
+      <div class="search-bar">
+        <input
+          id="search-input"
+          placeholder="Ask AI: 'Beach vacation under $1000' or 'Romantic European getaway'"
+        />
+        <button id="search-button"><i class="fas fa-search"></i></button>
+      </div>
+
+      <div
+        style="
+          display: flex;
+          gap: 12px;
+          justify-content: center;
+          margin-bottom: 12px;
+        "
+      >
+        <button class="btn btn-primary" id="hero-register-btn">
+          <i class="fas fa-robot"></i> Try AI Assistant
+        </button>
+        <button class="btn btn-secondary" id="hero-login-btn">
+          <i class="fas fa-user"></i> Sign In
+        </button>
+      </div>
+
+      <!-- Indian slideshow -->
+      <div class="slideshow" id="home-slideshow">
+        <!-- slides appended by JS -->
+        <div class="slideshow-controls">
+          <button class="btn btn-secondary" id="prev-slide">
+            <i class="fas fa-chevron-left"></i>
+          </button>
+          <button class="btn btn-secondary" id="next-slide">
+            <i class="fas fa-chevron-right"></i>
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <!-- Discover / Features -->
+    <section class="features-section container" id="discover-section">
+      <h2 class="section-title">Why Choose WanderAI?</h2>
+      <div class="features-grid">
+        <div class="card feature-card">
+          <div style="display: flex; gap: 14px; align-items: center">
+            <div
+              style="
+                width: 56px;
+                height: 56px;
+                border-radius: 12px;
+                background: linear-gradient(45deg, var(--secondary), #4fd3c4);
+                display: flex;
+                align-items: center;
+                justify-content: center;
+                color: var(--primary);
+                font-size: 22px;
+              "
+            >
+              <i class="fas fa-robot"></i>
+            </div>
+            <div>
+              <h3 style="margin-bottom: 6px">AI-Powered Planning</h3>
+              <p style="color: #9fb0d6">
+                Personalized itineraries and recommendations based on your
+                style, budget and dates.
+              </p>
+            </div>
+          </div>
+        </div>
+        <div class="card feature-card">
+          <div style="display: flex; gap: 14px; align-items: center">
+            <div
+              style="
+                width: 56px;
+                height: 56px;
+                border-radius: 12px;
+                background: linear-gradient(45deg, #8a7bff, #6fe6ff);
+                display: flex;
+                align-items: center;
+                justify-content: center;
+                color: var(--primary);
+                font-size: 22px;
+              "
+            >
+              <i class="fas fa-map-signs"></i>
+            </div>
+            <div>
+              <h3 style="margin-bottom: 6px">Worldwide Destinations</h3>
+              <p style="color: #9fb0d6">
+                Explore thousands of destinations fetched live from reliable
+                APIs.
+              </p>
+            </div>
+          </div>
+        </div>
+        <div class="card feature-card">
+          <div style="display: flex; gap: 14px; align-items: center">
+            <div
+              style="
+                width: 56px;
+                height: 56px;
+                border-radius: 12px;
+                background: linear-gradient(45deg, #ffb86b, #ff7aa2);
+                display: flex;
+                align-items: center;
+                justify-content: center;
+                color: var(--primary);
+                font-size: 22px;
+              "
+            >
+              <i class="fas fa-wallet"></i>
+            </div>
+            <div>
+              <h3 style="margin-bottom: 6px">Budget Optimization</h3>
+              <p style="color: #9fb0d6">
+                Smart tips to maximize experience while optimizing cost.
+              </p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Destinations -->
+    <section class="destinations-section container" id="destinations-section">
+      <div
+        style="
+          display: flex;
+          justify-content: space-between;
+          align-items: center;
+          margin-bottom: 14px;
+        "
+      >
+        <h2 class="section-title" style="text-align: left; margin: 0">
+          Trending Destinations
+        </h2>
+        <div>
+          <button class="btn btn-secondary" id="btn-all">View All</button>
+        </div>
+      </div>
+
+      <div class="destinations-grid" id="destinations-grid">
+        <!-- cards inserted by JS -->
+      </div>
+    </section>
+
+    <!-- AI Itinerary & Personality -->
+    <section
+      class="smart-itinerary-section container"
+      id="smart-itinerary-section"
+    >
+      <h2 class="section-title">
+        AI Travel Intelligence
+        <span
+          style="
+            background: linear-gradient(45deg, var(--secondary), #4fd3c4);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            font-weight: 700;
+          "
+          >LIVE AI</span
+        >
+      </h2>
+
+      <div class="itinerary-builder card" style="margin-bottom: 22px">
+        <h3>
+          Smart Itinerary Generator
+          <span style="font-size: 0.9rem; color: #9fb0d6"
+            >Create day-by-day plans</span
+          >
+        </h3>
+        <div
+          style="
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+            gap: 12px;
+            margin-top: 12px;
+          "
+        >
+          <div class="form-group">
+            <label>Destination</label
+            ><input id="ai-destination" placeholder="e.g., Bali" />
+          </div>
+          <div class="form-group">
+            <label>Dates</label
+            ><input id="ai-dates" placeholder="MM/DD - MM/DD (optional)" />
+          </div>
+          <div class="form-group">
+            <label>Budget (USD)</label
+            ><input id="ai-budget" placeholder="e.g., 1200" />
+          </div>
+          <div class="form-group">
+            <label>Travel Style</label>
+            <select id="ai-style">
+              <option value="">Select</option>
+              <option value="adventure">Adventure</option>
+              <option value="relaxation">Relaxation</option>
+              <option value="cultural">Cultural</option>
+              <option value="romantic">Romantic</option>
+            </select>
+          </div>
+        </div>
+        <div style="margin-top: 12px">
+          <button class="btn btn-primary" id="generate-itinerary">
+            <i class="fas fa-magic"></i> Generate Smart Itinerary
+          </button>
+        </div>
+
+        <div
+          class="itinerary-result"
+          id="itinerary-result"
+          style="display: none; margin-top: 14px"
+        >
+          <h4>Your AI-Generated Itinerary:</h4>
+          <pre
+            id="itinerary-content"
+            style="white-space: pre-wrap; color: #cfeef0"
+          ></pre>
+        </div>
+      </div>
+
+      <div class="personality-quiz card">
+        <h3>Travel Personality AI Analysis</h3>
+        <p style="color: #9fb0d6">Quick quiz to discover your travel persona</p>
+
+        <div class="quiz-question">
+          <p><strong>1. When you travel, you prefer:</strong></p>
+          <div class="quiz-options">
+            <div class="quiz-option" data-value="adventurer">
+              Adventure and exploration
+            </div>
+            <div class="quiz-option" data-value="relaxation">
+              Relaxation and luxury
+            </div>
+            <div class="quiz-option" data-value="cultural">
+              Cultural immersion
+            </div>
+            <div class="quiz-option" data-value="social">
+              Social experiences and nightlife
+            </div>
+          </div>
+        </div>
+
+        <div class="quiz-question" style="margin-top: 14px">
+          <p><strong>2. Preferred accommodation:</strong></p>
+          <div class="quiz-options">
+            <div class="quiz-option" data-value="luxury">
+              5-star luxury hotel
+            </div>
+            <div class="quiz-option" data-value="boutique">Boutique hotel</div>
+            <div class="quiz-option" data-value="local">Local homestay</div>
+            <div class="quiz-option" data-value="eco">Eco-friendly resort</div>
+          </div>
+        </div>
+
+        <div style="margin-top: 14px">
+          <button class="btn btn-primary" id="analyze-personality">
+            <i class="fas fa-brain"></i> Analyze My Travel Personality
+          </button>
+        </div>
+
+        <div
+          class="itinerary-result"
+          id="personality-result"
+          style="display: none; margin-top: 12px"
+        >
+          <h4>Your AI Travel Personality:</h4>
+          <pre
+            id="personality-content"
+            style="white-space: pre-wrap; color: #cfeef0"
+          ></pre>
+        </div>
+      </div>
+    </section>
+
+    <!-- Recommendations -->
+    <section
+      class="ai-section container"
+      id="ai-guide-section"
+      style="padding-bottom: 40px"
+    >
+      <h2 class="section-title">Your AI Travel Assistant</h2>
+      <div class="recommendations-grid" id="recommendations-grid">
+        <!-- populated by JS -->
+      </div>
+    </section>
+
+    <!-- Footer -->
+    <footer>
+      <div
+        class="container"
+        style="
+          display: flex;
+          gap: 20px;
+          flex-wrap: wrap;
+          justify-content: space-between;
+        "
+      >
+        <div style="min-width: 220px">
+          <h3 style="color: var(--secondary)">WanderAI</h3>
+          <p style="color: #9fb0d6; max-width: 320px">
+            AI-driven travel assistant that creates personalized travel plans
+            and recommendations.
+          </p>
+        </div>
+        <div style="min-width: 220px">
+          <h4 style="color: var(--secondary)">Connect</h4>
+          <div style="display: flex; gap: 10px; margin-top: 8px">
+            <a href="#" style="color: var(--secondary)"
+              ><i class="fab fa-twitter"></i
+            ></a>
+            <a href="#" style="color: var(--secondary)"
+              ><i class="fab fa-instagram"></i
+            ></a>
+            <a href="#" style="color: var(--secondary)"
+              ><i class="fab fa-linkedin"></i
+            ></a>
+          </div>
+        </div>
+      </div>
+    </footer>
+
+    <!-- AI Chat -->
+    <div class="ai-chat-container">
+      <div class="ai-chat-button" id="ai-chat-toggle">
+        <i class="fas fa-robot"></i>
+      </div>
+
+      <div class="ai-chat-window" id="ai-chat-window">
+        <div class="ai-chat-header">
+          <i class="fas fa-robot" style="color: var(--secondary)"></i
+          ><strong>WanderAI Assistant</strong
+          ><span
+            style="
+              margin-left: auto;
+              font-size: 12px;
+              color: #9fb0d6;
+              padding: 6px 8px;
+              background: rgba(100, 255, 218, 0.08);
+              border-radius: 12px;
+              margin-top: 2px;
+            "
+            >AI</span
+          >
+        </div>
+        <div class="ai-chat-messages" id="ai-chat-messages">
+          <div class="message ai">
+            Hi! I'm your AI travel assistant. Ask me for itineraries, beach
+            picks, budgets, or travel tips.
+          </div>
+        </div>
+        <div class="ai-chat-input">
+          <input
+            id="ai-chat-input"
+            placeholder="Ask about travel (e.g., 'Beach under $1000 in Asia')"
+          />
+          <button id="ai-chat-send"><i class="fas fa-paper-plane"></i></button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Login Modal -->
+    <div class="modal" id="login-modal" style="display: none">
+      <div class="modal-content" style="max-width: 420px">
+        <div class="modal-header">
+          <h2 class="modal-title">Welcome Back</h2>
+          <p class="modal-subtitle">Sign in to your WanderAI account</p>
+        </div>
+        <div class="modal-body" style="padding: 22px">
+          <form id="login-form">
+            <div class="form-group">
+              <label>Email</label
+              ><input id="login-email" type="email" required />
+            </div>
+            <div class="form-group">
+              <label>Password</label
+              ><input id="login-password" type="password" required />
+            </div>
+            <div style="margin-top: 12px">
+              <button class="btn btn-primary" style="width: 100%">
+                Sign In
+              </button>
+            </div>
+          </form>
+        </div>
+        <div
+          class="modal-footer"
+          style="padding: 16px; text-align: center; color: #9fb0d6"
+        >
+          Don't have an account? <a href="#" id="switch-to-register">Sign up</a>
+        </div>
+      </div>
+    </div>
+
+    <!-- Register Modal -->
+    <div class="modal" id="register-modal" style="display: none">
+      <div class="modal-content" style="max-width: 480px">
+        <div class="modal-header">
+          <h2 class="modal-title">Join WanderAI</h2>
+          <p class="modal-subtitle">Create your account</p>
+        </div>
+        <div class="modal-body" style="padding: 22px">
+          <form id="register-form">
+            <div class="form-group">
+              <label>Full Name</label><input id="full-name" required />
+            </div>
+            <div class="form-group">
+              <label>Email</label
+              ><input id="register-email" type="email" required />
+            </div>
+            <div class="form-group">
+              <label>Password</label
+              ><input id="register-password" type="password" required />
+            </div>
+            <div class="form-group">
+              <label>Confirm Password</label
+              ><input id="confirm-password" type="password" required />
+            </div>
+            <div style="margin-top: 12px">
+              <button class="btn btn-primary" style="width: 100%">
+                Create Account
+              </button>
+            </div>
+          </form>
+        </div>
+        <div
+          class="modal-footer"
+          style="padding: 16px; text-align: center; color: #9fb0d6"
+        >
+          Already have an account? <a href="#" id="switch-to-login">Sign in</a>
+        </div>
+      </div>
+    </div>
+
+    <script>
+      /* ------------- Utilities & small UI helpers ------------- */
+      function $(sel) {
+        return document.querySelector(sel);
+      }
+      function $all(sel) {
+        return Array.from(document.querySelectorAll(sel));
+      }
+      function showModal(id) {
+        document.getElementById(id).style.display = "block";
+      }
+      function hideModal(id) {
+        document.getElementById(id).style.display = "none";
+      }
+      function toast(msg, type = "info") {
+        // small toast
+        const n = document.createElement("div");
+        n.textContent = msg;
+        n.style.cssText =
+          "position:fixed; right:20px; top:100px; background:rgba(6,18,30,0.95); color:#cfeef0; padding:12px 16px; border-radius:10px; z-index:99999; box-shadow:0 10px 30px rgba(0,0,0,0.6)";
+        document.body.appendChild(n);
+        setTimeout(() => {
+          n.style.opacity = "0";
+          setTimeout(() => n.remove(), 400);
+        }, 3200);
+      }
+
+      /* ------------- Authentication (localStorage) ------------- */
+      class Auth {
+        constructor() {
+          this.users = JSON.parse(
+            localStorage.getItem("wanderai_users") || "{}"
+          );
+          this.current = JSON.parse(
+            localStorage.getItem("wanderai_current_user") || "null"
+          );
+          this.initUI();
+        }
+        save() {
+          localStorage.setItem("wanderai_users", JSON.stringify(this.users));
+        }
+        setCurrent(user) {
+          this.current = user;
+          localStorage.setItem("wanderai_current_user", JSON.stringify(user));
+          this.initUI();
+        }
+        clearCurrent() {
+          this.current = null;
+          localStorage.removeItem("wanderai_current_user");
+          this.initUI();
+        }
+
+        register(name, email, password) {
+          if (this.users[email])
+            return { success: false, message: "User already exists" };
+          const user = {
+            id: Date.now().toString(),
+            name,
+            email,
+            password,
+            createdAt: new Date().toISOString(),
+            preferences: {},
+            searchHistory: [],
+          };
+          this.users[email] = user;
+          this.save();
+          this.setCurrent(user);
+          return { success: true, message: "Registration successful" };
+        }
+        login(email, password) {
+          const user = this.users[email];
+          if (!user || user.password !== password)
+            return { success: false, message: "Invalid credentials" };
+          this.setCurrent(user);
+          return { success: true, message: "Login successful" };
+        }
+        logout() {
+          this.clearCurrent();
+          toast("Logged out", "info");
+        }
+
+        initUI() {
+          const avatarEl = $("#user-avatar");
+          const authButtons = $("#auth-buttons");
+          if (this.current) {
+            authButtons.style.display = "none";
+            avatarEl.style.display = "flex";
+            avatarEl.textContent = this.current.name
+              .split(" ")
+              .map((n) => n[0])
+              .slice(0, 2)
+              .join("")
+              .toUpperCase();
+            avatarEl.title = this.current.name;
+          } else {
+            authButtons.style.display = "flex";
+            avatarEl.style.display = "none";
+          }
+        }
+        addToHistory(query) {
+          if (!this.current) return;
+          this.current.searchHistory = this.current.searchHistory || [];
+          this.current.searchHistory.unshift({
+            q: query,
+            at: new Date().toISOString(),
+          });
+          if (this.current.searchHistory.length > 15)
+            this.current.searchHistory.pop();
+          this.users[this.current.email] = this.current;
+          this.save();
+          localStorage.setItem(
+            "wanderai_current_user",
+            JSON.stringify(this.current)
+          );
+        }
+      }
+      const auth = new Auth();
+
+      /* ------------- Navigation: make nav-links work and highlight ------------- */
+      function setupNav() {
+        const links = $all(".nav-links a");
+        links.forEach((a) => {
+          a.addEventListener("click", (e) => {
+            e.preventDefault();
+            const target = a.dataset.target;
+            const el = document.getElementById(target);
+            if (el) el.scrollIntoView({ behavior: "smooth", block: "start" });
+            links.forEach((l) => l.classList.remove("active"));
+            a.classList.add("active");
+          });
+        });
+      }
+      setupNav();
+
+      /* ------------- Modal event listeners ------------- */
+      document.addEventListener("click", (e) => {
+        if (e.target.classList.contains("modal"))
+          e.target.style.display = "none";
+      });
+
+      /* Register/Login forms */
+      $("#register-btn").addEventListener("click", () =>
+        showModal("register-modal")
+      );
+      $("#login-btn").addEventListener("click", () => showModal("login-modal"));
+      $("#hero-register-btn").addEventListener("click", () =>
+        showModal("register-modal")
+      );
+      $("#hero-login-btn").addEventListener("click", () =>
+        showModal("login-modal")
+      );
+
+      $("#switch-to-register").addEventListener("click", (e) => {
+        e.preventDefault();
+        hideModal("login-modal");
+        showModal("register-modal");
+      });
+      $("#switch-to-login").addEventListener("click", (e) => {
+        e.preventDefault();
+        hideModal("register-modal");
+        showModal("login-modal");
+      });
+
+      $("#register-form").addEventListener("submit", (e) => {
+        e.preventDefault();
+        const name = $("#full-name").value.trim();
+        const email = $("#register-email").value.trim();
+        const password = $("#register-password").value;
+        const confirm = $("#confirm-password").value;
+        if (password !== confirm) {
+          toast("Passwords do not match", "error");
+          return;
+        }
+        if (password.length < 4) {
+          toast("Password too short", "error");
+          return;
+        }
+        const r = auth.register(name, email, password);
+        if (r.success) {
+          hideModal("register-modal");
+          toast(r.message);
+        } else {
+          toast(r.message, "error");
+        }
+      });
+
+      $("#login-form").addEventListener("submit", (e) => {
+        e.preventDefault();
+        const email = $("#login-email").value.trim();
+        const password = $("#login-password").value;
+        const r = auth.login(email, password);
+        if (r.success) {
+          hideModal("login-modal");
+          toast(r.message);
+        } else {
+          toast(r.message, "error");
+        }
+      });
+
+      $("#user-avatar").addEventListener("click", () => {
+        // simple menu: logout
+        if (!auth.current) return;
+        const ok = confirm(
+          "Signed in as " + auth.current.name + ".\nDo you want to logout?"
+        );
+        if (ok) {
+          auth.logout();
+        }
+      });
+
+      /* ----------------- Destinations: fetch and render ----------------- */
+      let allDestinations = []; // normalized destination objects
+
+      async function fetchDestinations() {
+        try {
+          // Use Rest Countries to get countries and capitals
+          const res = await fetch("https://restcountries.com/v3.1/all");
+          const data = await res.json();
+          // normalize: choose some top fields
+          allDestinations = data.map((c) => {
+            const name = c.name.common;
+            const region = c.region || "Unknown";
+            const capital = c.capital ? c.capital[0] : "";
+            const code = c.cca2 || c.cca3 || name.slice(0, 3);
+            // unsplash source using country + tourism
+            const img = `https://source.unsplash.com/featured/?${encodeURIComponent(
+              name + " tourism"
+            )}`;
+            return {
+              id: code,
+              name,
+              location: capital ? capital + ", " + name : name,
+              image: img,
+              description: c.region
+                ? `${c.region} destination - ${name}`
+                : `Explore ${name}`,
+              price: "$" + (500 + Math.floor(Math.random() * 2000)),
+              rating: (4 + Math.random() * 1).toFixed(1),
+            };
+          });
+          // sort by name
+          allDestinations.sort((a, b) => a.name.localeCompare(b.name));
+          renderDestinations(allDestinations.slice(0, 40));
+          populateSlideshowForIndia();
+        } catch (err) {
+          console.error(err);
+          toast("Failed to fetch destinations. Using local set.");
+          createFallbackDestinations();
+        }
+      }
+
+      function createFallbackDestinations() {
+        // fallback some entries
+        allDestinations = [
+          {
+            id: "IN",
+            name: "India",
+            location: "New Delhi, India",
+            image: "https://source.unsplash.com/featured/?india,travel",
+            description: "Vibrant culture and food",
+            price: "$899",
+            rating: "4.7",
+          },
+          {
+            id: "IT",
+            name: "Italy",
+            location: "Rome, Italy",
+            image: "https://source.unsplash.com/featured/?italy,travel",
+            description: "Historic cities and cuisine",
+            price: "$1299",
+            rating: "4.8",
+          },
+          {
+            id: "JP",
+            name: "Japan",
+            location: "Tokyo, Japan",
+            image: "https://source.unsplash.com/featured/?japan,travel",
+            description: "Culture and tech",
+            price: "$1499",
+            rating: "4.8",
+          },
+        ];
+        renderDestinations(allDestinations);
+        populateSlideshowForIndia();
+      }
+
+      function renderDestinations(list) {
+        const grid = $("#destinations-grid");
+        grid.innerHTML = "";
+        list.forEach((d) => {
+          const card = document.createElement("div");
+          card.className = "card";
+          card.innerHTML = `
+      <img loading="lazy" class="destination-image" src="${d.image}" alt="${d.name}" onerror="this.src='https://images.unsplash.com/photo-1488646953014-85cb44e25828?ixlib=rb-4.0.3&auto=format&fit=crop&w=800&q=80'"/>
+      <h3 style="margin-bottom:8px">${d.name}</h3>
+      <div style="color:#9fb0d6; margin-bottom:8px">${d.location}</div>
+      <p style="color:#b7c8de; font-size:0.95rem; margin-bottom:12px">${d.description}</p>
+      <div style="display:flex; justify-content:space-between; align-items:center;">
+        <div style="color:var(--secondary); font-weight:700">${d.price}</div>
+        <div style="color:#ffcf70;"><i class="fas fa-star"></i> ${d.rating}</div>
+      </div>
+      <div style="margin-top:12px; display:flex; gap:10px;">
+        <button class="btn btn-primary btn-book" data-id="${d.id}">Plan</button>
+        <button class="btn btn-secondary btn-view" data-id="${d.id}">View</button>
+      </div>
+    `;
+          grid.appendChild(card);
+        });
+
+        // attach event handlers
+        $all(".btn-view").forEach((b) => {
+          b.addEventListener("click", (e) => {
+            const id = e.currentTarget.dataset.id;
+            const dest = allDestinations.find((x) => x.id === id);
+            if (dest) {
+              window.scrollTo({
+                top:
+                  document.getElementById("destinations-section").offsetTop -
+                  70,
+                behavior: "smooth",
+              });
+              toast(
+                `Selected ${dest.name}. Use the itinerary generator to create a plan.`
+              );
+              $("#ai-destination").value = dest.name;
+            }
+          });
+        });
+        $all(".btn-book").forEach((b) => {
+          b.addEventListener("click", (e) => {
+            const id = e.currentTarget.dataset.id;
+            const dest = allDestinations.find((x) => x.id === id);
+            if (dest) {
+              $("#ai-destination").value = dest.name;
+              window.scrollTo({
+                top:
+                  document.getElementById("smart-itinerary-section").offsetTop -
+                  60,
+                behavior: "smooth",
+              });
+            }
+          });
+        });
+      }
+
+      /* ------------- Slideshow of Indian destinations ------------- */
+      let slideshowIndex = 0;
+      let slideshowItems = [];
+
+      function populateSlideshowForIndia() {
+        // pick countries whose name contains 'India' OR common India regions, or filter Asia for popular Indian cities
+        const indiaList = [
+          {
+            title: "Golden Triangle: Delhi - Agra - Jaipur",
+            image: "https://source.unsplash.com/featured/?tajmahal,agra",
+          },
+          {
+            title: "Kerala Backwaters & Houseboats",
+            image: "https://source.unsplash.com/featured/?kerala,backwaters",
+          },
+          {
+            title: "Goa Beaches & Nightlife",
+            image: "https://source.unsplash.com/featured/?goa,beach",
+          },
+          {
+            title: "Himachal Mountain Retreats",
+            image: "https://source.unsplash.com/featured/?manali,mountains",
+          },
+          {
+            title: "Rajasthan Forts & Palaces",
+            image: "https://source.unsplash.com/featured/?jaipur,fort",
+          },
+        ];
+        slideshowItems = indiaList;
+        const slideshow = $("#home-slideshow");
+        slideshow.innerHTML = ""; // clear
+        slideshowItems.forEach((s, idx) => {
+          const div = document.createElement("div");
+          div.className = "slide" + (idx === 0 ? " show" : "");
+          div.style.backgroundImage = `linear-gradient(180deg, rgba(2,12,27,0.0) 0%, rgba(2,12,27,0.75) 60%), url('${s.image}')`;
+          div.innerHTML = `<div class="slide-card"><h2 style="font-size:1.6rem">${
+            s.title
+          }</h2><p style="color:#9fb0d6; margin-top:6px">Explore the highlights, top experiences and travel tips for ${
+            s.title.split(":")[0]
+          }</p></div>`;
+          slideshow.appendChild(div);
+        });
+        // add controls
+        const controls = document.createElement("div");
+        controls.className = "slideshow-controls";
+        const prev = document.createElement("button");
+        prev.className = "btn btn-secondary";
+        prev.innerHTML = '<i class="fas fa-chevron-left"></i>';
+        const next = document.createElement("button");
+        next.className = "btn btn-secondary";
+        next.innerHTML = '<i class="fas fa-chevron-right"></i>';
+        prev.addEventListener("click", () => changeSlide(-1));
+        next.addEventListener("click", () => changeSlide(1));
+        slideshow.appendChild(controls);
+        controls.appendChild(prev);
+        controls.appendChild(next);
+        // auto rotate
+        setInterval(() => changeSlide(1), 6000);
+      }
+      function changeSlide(delta) {
+        const slides = $all(".slideshow .slide");
+        if (slides.length === 0) return;
+        slides[slideshowIndex].classList.remove("show");
+        slideshowIndex =
+          (slideshowIndex + delta + slides.length) % slides.length;
+        slides[slideshowIndex].classList.add("show");
+      }
+
+      /* ------------- Search system (client-side + auth history) ------------- */
+      class SearchSystem {
+        constructor() {
+          this.data = allDestinations;
+        }
+        search(query) {
+          if (!query) return [];
+          const q = query.toLowerCase();
+          const results = allDestinations.filter((d) =>
+            (d.name + " " + d.location + " " + d.description)
+              .toLowerCase()
+              .includes(q)
+          );
+          return results;
+        }
+      }
+      const searchSystem = new SearchSystem();
+
+      $("#search-button").addEventListener("click", () => performSearch());
+      $("#search-input").addEventListener("keypress", (e) => {
+        if (e.key === "Enter") performSearch();
+      });
+
+      function performSearch() {
+        const q = $("#search-input").value.trim();
+        if (!q) {
+          toast("Type a search query", "info");
+          return;
+        }
+        const results = searchSystem.search(q);
+        if (results.length === 0) {
+          toast("No matches found", "info");
+          $(
+            "#destinations-grid"
+          ).innerHTML = `<div class="card" style="grid-column:1/-1; text-align:center;"><h3>No results for "${q}"</h3></div>`;
+        } else renderDestinations(results.slice(0, 50));
+        auth.addToHistory(q);
+        window.location.hash = "#destinations";
+      }
+
+      /* Clear search button */
+      $("#btn-all").addEventListener("click", () =>
+        renderDestinations(allDestinations.slice(0, 40))
+      );
+
+      /* ------------- AI system (improved local engine) ------------- */
+      class AISystem {
+        constructor() {
+          this.history = [];
+          this.userPrefs = {};
+        }
+
+        async generateAIResponse(userMessage) {
+          // small simulated asynchronous behaviour
+          await new Promise((r) => setTimeout(r, 700 + Math.random() * 800));
+          this.history.push({ from: "user", text: userMessage });
+          const normalized = userMessage.toLowerCase();
+          // simple patterns
+          if (
+            normalized.includes("itinerary") ||
+            normalized.includes("plan") ||
+            normalized.includes("schedule")
+          ) {
+            // parse small details
+            const destMatch = normalized.match(/to ([a-zA-Z ]{2,40})/);
+            const daysMatch = normalized.match(/(\d+)\s*day/);
+            const budgetMatch = normalized.match(/\$(\d+)/);
+            const days = daysMatch ? parseInt(daysMatch[1]) : 5;
+            const budget = budgetMatch ? parseInt(budgetMatch[1]) : null;
+            const dest = destMatch
+              ? destMatch[1]
+              : this.userPrefs.lastDestination || "your chosen destination";
+            return this.generateSmartItinerary(
+              dest,
+              days,
+              budget || 1200,
+              this.userPrefs.style || "relaxation"
+            );
+          }
+          if (normalized.includes("beach") || normalized.includes("beaches"))
+            return this.generateBeachRecommendations(normalized);
+          if (normalized.includes("budget") || normalized.includes("$"))
+            return this.generateBudgetRecommendations(normalized);
+          if (
+            normalized.includes("romantic") ||
+            normalized.includes("honeymoon")
+          )
+            return this.generateRomanticRecommendations(normalized);
+          if (normalized.includes("adventure") || normalized.includes("hiking"))
+            return this.generateAdventureRecommendations(normalized);
+          if (
+            normalized.includes("recommend") ||
+            normalized.includes("suggest")
+          )
+            return this.generateGeneralRecommendations(normalized);
+          // fallback: general travel advice
+          return this.generateGeneralTravelAdvice(normalized);
+        }
+
+        generateBeachRecommendations(message) {
+          const list = [
+            "Bali (Indonesia) — surf, culture, and beautiful beaches. Try Nusa Dua for calmer waters or Uluwatu for cliffs and sunsets.",
+            "Maldives — best for luxury overwater bungalows and snorkeling. Great for couples.",
+            "Goa (India) — budget-friendly beaches, nightlife and watersports.",
+          ];
+          return list[Math.floor(Math.random() * list.length)];
+        }
+        generateBudgetRecommendations(message) {
+          const matches = message.match(/\$(\d+)/);
+          const budget = matches ? parseInt(matches[1]) : 1000;
+          return `With $${budget}, consider Southeast Asia (Thailand, Vietnam), parts of Eastern Europe (Portugal), or Mexico. I can generate a sample ${budget}$ itinerary if you say "Plan for $${budget}"!`;
+        }
+        generateRomanticRecommendations() {
+          return "Santorini (Greece), Maldives, and Udaipur (India) are top romantic picks. I can create a 5-day honeymoon itinerary for any of these.";
+        }
+        generateAdventureRecommendations() {
+          return "Try New Zealand (hiking), Patagonia (trekking), or Nepal (Annapurna) for high-adrenaline trips.";
+        }
+        generateGeneralRecommendations() {
+          return "Tell me your budget, number of days, and destination and I'll make a detailed day-by-day plan.";
+        }
+        generateGeneralTravelAdvice() {
+          return "Try asking: 'Plan 5 day trip to Bali with $1500' or 'Beach vacation under $800 in Asia'.";
+        }
+
+        generateSmartItinerary(
+          destination,
+          days = 5,
+          budget = 1200,
+          style = "relaxation"
+        ) {
+          // improved templating using style
+          const daysN = Math.max(1, Math.min(14, parseInt(days) || 5));
+          const dailyBudget = Math.max(50, Math.round(budget / (daysN || 1)));
+          let intro = `✈️ AI Itinerary for ${destination} — ${daysN} days — Budget approx $${budget} — Style: ${style}\n\n`;
+          const activities = {
+            adventure: [
+              "hiking a scenic trail",
+              "local adventure sport",
+              "off-road exploration",
+              "river/sea activity",
+              "local guided trek",
+            ],
+            relaxation: [
+              "beach day & spa",
+              "sunset cruise",
+              "local market & cafe",
+              "relax at resort",
+              "scenic photo spots",
+            ],
+            cultural: [
+              "museum & historic sites",
+              "local cooking class",
+              "traditional show",
+              "heritage walk",
+              "local artisan markets",
+            ],
+            romantic: [
+              "sunset dinner",
+              "private boat ride",
+              "couple spa",
+              "romantic viewpoint",
+              "fine dining night",
+            ],
+          };
+          const choose = activities[style] || activities.relaxation;
+          for (let d = 1; d <= daysN; d++) {
+            const act = choose[(d - 1) % choose.length];
+            intro += `Day ${d}: ${
+              act.charAt(0).toUpperCase() + act.slice(1)
+            }. Budget for day: ~$${dailyBudget}\n`;
+            // add small local highlight
+            intro += `  • Local highlight: Explore local cuisine and connect with local guides.\n`;
+          }
+          intro += `\nPro tips:\n • Book transfers early to save ~15%.\n • Try local street food for budget savings.\n • Pack for local weather; check events calendar.\n`;
+          this.history.push({ from: "ai", text: intro });
+          return intro;
+        }
+      }
+
+      /* ------------- UI controller connecting AI and UI ------------- */
+      const ai = new AISystem();
+      class UIController {
+        constructor() {
+          this.init();
+        }
+        init() {
+          // AI chat toggles
+          $("#ai-chat-toggle").addEventListener("click", () => {
+            const win = $("#ai-chat-window");
+            win.style.display = win.style.display === "flex" ? "none" : "flex";
+            if (win.style.display === "flex") $("#ai-chat-input").focus();
+          });
+          $("#ai-chat-send").addEventListener("click", () => this.sendAI());
+          $("#ai-chat-input").addEventListener("keypress", (e) => {
+            if (e.key === "Enter") this.sendAI();
+          });
+
+          // itinerary generator
+          $("#generate-itinerary").addEventListener("click", () =>
+            this.generateItinerary()
+          );
+
+          // quiz
+          $all(".quiz-option").forEach((opt) =>
+            opt.addEventListener("click", () => {
+              const q = opt.closest(".quiz-question");
+              q.querySelectorAll(".quiz-option").forEach((o) =>
+                o.classList.remove("selected")
+              );
+              opt.classList.add("selected");
+            })
+          );
+          $("#analyze-personality").addEventListener("click", () =>
+            this.analyzePersonality()
+          );
+
+          // search navigation already set
+          // initialize destinations fetch
+          fetchDestinations();
+
+          // initial recommendations (sample)
+          this.loadRecommendations();
+
+          // header auth UI was initialized by Auth()
+        }
+
+        async sendAI() {
+          const input = $("#ai-chat-input");
+          const msg = input.value.trim();
+          if (!msg) return;
+          this.addChatMessage(msg, "user");
+          input.value = "";
+          // store lastDestination preference if user mentions "to <dest>"
+          const destMatch = msg.match(/to ([a-zA-Z ]{2,50})/i);
+          if (destMatch)
+            auth.current && (auth.current.lastDestination = destMatch[1]);
+          const res = await ai.generateAIResponse(msg);
+          this.addChatMessage(res, "ai");
+        }
+
+        addChatMessage(text, sender) {
+          const cont = $("#ai-chat-messages");
+          const el = document.createElement("div");
+          el.className = "message " + sender;
+          el.textContent = text;
+          cont.appendChild(el);
+          cont.scrollTop = cont.scrollHeight;
+        }
+
+        async generateItinerary() {
+          const dest = $("#ai-destination").value.trim();
+          const dates = $("#ai-dates").value.trim();
+          const style = $("#ai-style").value || "relaxation";
+          let budget = parseInt($("#ai-budget").value);
+          if (!dest) {
+            toast("Enter a destination first", "info");
+            return;
+          }
+          if (isNaN(budget)) budget = 1200;
+          // parse days from dates roughly
+          let days = 5;
+          const match = dates.match(
+            /(\d{1,2})\/(\d{1,2})\s*-\s*(\d{1,2})\/(\d{1,2})/
+          );
+          if (match) {
+            // naive same-month calc
+            const start = parseInt(match[1]),
+              end = parseInt(match[3]);
+            days = Math.max(1, Math.min(14, end - start || 5));
+          } else {
+            const dmatch = dates.match(/(\d+)\s*day/);
+            if (dmatch) days = parseInt(dmatch[1]);
+          }
+          // set user prefs
+          if (auth.current) {
+            auth.current.lastDestination = dest;
+            auth.current.preferences.style = style;
+            auth.users[auth.current.email] = auth.current;
+            localStorage.setItem("wanderai_users", JSON.stringify(auth.users));
+            localStorage.setItem(
+              "wanderai_current_user",
+              JSON.stringify(auth.current)
+            );
+          }
+          // call ai.generateSmartItinerary
+          const itinerary = ai.generateSmartItinerary(
+            dest,
+            days,
+            budget,
+            style
+          );
+          $("#itinerary-content").textContent = itinerary;
+          $("#itinerary-result").style.display = "block";
+          toast("Itinerary generated! Scroll down to view.", "success");
+        }
+
+        analyzePersonality() {
+          const answers = [];
+          $all(".quiz-question").forEach((q) => {
+            const sel = q.querySelector(".quiz-option.selected");
+            if (sel) answers.push(sel.dataset.value);
+          });
+          if (answers.length < 2) {
+            toast("Please answer both quiz questions", "info");
+            return;
+          }
+          const p = ai.analyzeTravelPersonality(answers);
+          const out = `🧠 ${p.name}\n\n${p.description}\n\nTop picks: ${p.recommendations}`;
+          $("#personality-content").textContent = out;
+          $("#personality-result").style.display = "block";
+          toast("Personality analyzed!", "success");
+        }
+
+        loadRecommendations() {
+          const recs = [
+            {
+              title: "Weekend Beach Escape",
+              reason: "Relaxing coastal break",
+              type: "Quick Getaway",
+              duration: "3 days",
+            },
+            {
+              title: "Mountain Adventure Package",
+              reason: "Hiking & outdoors",
+              type: "Adventure",
+              duration: "5 days",
+            },
+            {
+              title: "Cultural City Break",
+              reason: "History & museums",
+              type: "Cultural",
+              duration: "4 days",
+            },
+          ];
+          const grid = $("#recommendations-grid");
+          grid.innerHTML = "";
+          recs.forEach((r) => {
+            const card = document.createElement("div");
+            card.className = "card";
+            card.innerHTML = `<h4 style="margin-bottom:8px">${r.title}</h4><p style="color:#9fb0d6">${r.reason}</p><div style="margin-top:8px; color:var(--secondary); font-weight:700">${r.type} • ${r.duration}</div>`;
+            grid.appendChild(card);
+          });
+        }
+      }
+
+      new UIController();
+
+      /* initialize fetch */
+      fetchDestinations();
+
+      /* init auth UI state (if logged in by previous actions) */
+      auth.initUI();
+    </script>
+  </body>
+</html>
